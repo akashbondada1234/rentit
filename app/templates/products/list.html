@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Browse products — RentIt{% endblock %}
+{% block content %}<section class="collection-banner"><div><p class="eyebrow">The collection</p><h1>Find your next<br><em>favourite thing.</em></h1></div></section><div class="section-heading"><div><p class="eyebrow">Browse locally</p><h2>Available products</h2></div></div><form class="filters" method="get">
+<input name="q" value="{{ q }}" placeholder="Search by name"><select name="category"><option value="">All categories</option>{% for item in categories %}<option {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+<input name="location" value="{{ location }}" placeholder="Location"><button class="button">Search</button></form>
+<div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p>No matching products found.</p>{% endfor %}</div>{% endblock %}

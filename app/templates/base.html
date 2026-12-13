@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}RentIt{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=3">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/"><span>R</span>entIt</a>
+  <nav>
+    <a href="/products">Browse</a>
+    {% if current_user %}
+      <a href="/dashboard">Dashboard</a>
+      <a href="/bookings">Bookings</a>
+      <a href="/profile">Profile</a>
+    {% endif %}
+    {% if request.session.get('user_id') %}
+      {% if request.session.get('role') == 'owner' %}<a href="/owner/products">My products</a>{% endif %}
+      {% if request.session.get('role') == 'admin' %}<a href="/admin">Admin</a>{% endif %}
+      <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Logout</button></form>
+    {% else %}
+      <a href="/login">Login</a><a class="button" href="/register/owner">Join</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% if flash %}<div class="notice">{{ flash }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>RentIt · Secure server-rendered rental marketplace</footer>
+</body>
+</html>

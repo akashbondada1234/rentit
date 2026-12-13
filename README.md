@@ -1,0 +1,92 @@
+# RentIt — Product Rental Marketplace
+
+Server-rendered RentIt marketplace built with FastAPI, Jinja2, SQLAlchemy, and Alembic.
+
+## Requirements
+
+- Python 3.11+
+
+## Setup
+
+```powershell
+cd rentit
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Edit `.env` before running. The default database is SQLite. The first application startup creates the configured admin account if it does not exist.
+
+For a varied local demonstration catalog with twelve products and local image assets:
+
+```powershell
+python -m scripts.seed_demo
+```
+
+The demo catalog uses locally stored real-life product photographs in
+`app/static/catalog/photos/`. The seed also creates the demo accounts if they
+are missing. Review the source/license requirements for any public deployment
+and replace the photographs with approved owner uploads where needed.
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Owner | `demo-owner@example.com` | `password123` |
+| Renter | `demo-renter@example.com` | `password123` |
+| Admin | value of `ADMIN_EMAIL` (default `admin@example.com`) | value of `ADMIN_PASSWORD` (default `change-this-password`) |
+
+Change the admin password in `.env` before any real deployment.
+
+## Database
+
+```powershell
+alembic upgrade head
+```
+
+Schema changes must be added as Alembic migrations.
+
+## Run
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000`.
+
+## Documented route groups
+
+- Public home, registration, login, and product discovery
+- Owner product management and availability
+- Renter booking requests
+- Owner booking decisions, handover, and return
+- Admin user/listing moderation
+
+All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. There is no React, frontend JavaScript, Fetch/AJAX, JWT, or JSON API.
+
+## Demo workflow
+
+1. Register an owner and create a product.
+2. Register a renter, filter products, and request a date range.
+3. Log in as the owner and approve, hand over, and mark the booking returned.
+4. Log in with the configured admin account and review users/listings.
+
+## Planning and evidence
+
+- `PROJECT_REQUIREMENTS.md` — DOCX-traceable requirements and checklist
+- `DEVELOPMENT_PLAN.md` — implementation and verification plan
+- `docs/ERD.md` — entity relationship diagram
+- `docs/ARCHITECTURE.md` — three-tier architecture diagram
+- `docs/USER_FLOW.md` — successful and invalid workflow diagram
+- `docs/ROUTES.md` — HTTP route matrix
+- `docs/ACCEPTANCE_MATRIX.md` — DOCX requirement-to-implementation evidence
+- `docs/screenshots/` — public, Owner, Renter, and Admin workflow evidence (see `docs/screenshots/README.md`)
+
+## Tests
+
+```powershell
+python -m pytest -q
+```
+
+The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow.

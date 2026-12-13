@@ -1,0 +1,4 @@
+<article class="card">
+{% if product.image_path %}<img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}">{% endif %}
+<div class="card-body"><div class="card-meta"><p class="eyebrow">{{ product.category }}</p><span class="availability">Available</span></div><h3><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
+<p class="muted">{{ product.pickup_location }} <span>·</span> {{ product.condition }}</p><div class="price-row"><strong>₹{{ "%.2f"|format(product.daily_price|float) }}</strong><small>/ {{ product.rate_unit }}</small><a class="round-arrow" href="/products/{{ product.id }}">↗</a></div></div></article>

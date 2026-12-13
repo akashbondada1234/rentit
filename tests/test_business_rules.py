@@ -1,0 +1,443 @@
+"""End-to-end tests for the business rules listed in the DOCX.
+
+Each test uses an isolated in-memory database and the real FastAPI routes, so
+the checks exercise authentication, CSRF, ownership, validation, date pricing,
+overlap prevention, status transitions, upload handling, and discovery filters.
+"""
+
+import re
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.database import Base, get_db
+from app.main import app
+from app.models import Booking, OwnerProfile, Product, RenterProfile, User
+from app.security import hash_password
+
+CSRF_RE = re.compile(r'name="csrf" value="([^"]+)"')
+PASSWORD = "password123"
+
+
+@pytest.fixture
+def env():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
+
+    def override_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_db
+
+    class Env:
+        pass
+
+    e = Env()
+    e.Session = TestingSession
+    e.owner = make_user(TestingSession, "owner@test.local", "owner", "Owner One")
+    e.other_owner = make_user(TestingSession, "owner2@test.local", "owner", "Owner Two")
+    e.renter = make_user(TestingSession, "renter@test.local", "renter", "Renter One")
+    e.admin = make_user(TestingSession, "admin@test.local", "admin", "Administrator")
+    e.product = make_product(TestingSession, e.owner)
+    e.second_product = make_product(
+        TestingSession, e.other_owner, name="City Bicycle", category="Sports",
+        location="Pune", price="50",
+    )
+    e.client = TestClient(app)
+    yield e
+
+    app.dependency_overrides.pop(get_db, None)
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+def make_user(Session, email, role, name):
+    db = Session()
+    try:
+        user = User(email=email, password_hash=hash_password(PASSWORD), role=role, full_name=name)
+        db.add(user)
+        db.flush()
+        db.add(OwnerProfile(user_id=user.id) if role == "owner" else RenterProfile(user_id=user.id))
+        db.commit()
+        db.refresh(user)
+        return user
+    finally:
+        db.close()
+
+
+def make_product(Session, owner, name="Canon Camera Kit", category="Cameras",
+                 location="Hyderabad", price="100"):
+    db = Session()
+    try:
+        product = Product(
+            owner_id=owner.id, name=name, category=category, description="Test listing",
+            daily_price=Decimal(price), pickup_location=location, condition="Good",
+            image_path="catalog/photos/camera.jpg",
+        )
+        db.add(product)
+        db.commit()
+        db.refresh(product)
+        return product
+    finally:
+        db.close()
+
+
+def make_booking(Session, product, renter, start, end, status="pending"):
+    db = Session()
+    try:
+        booking = Booking(
+            product_id=product.id, renter_id=renter.id, start_date=start, end_date=end,
+            rental_days=(end - start).days, total_price=Decimal(product.daily_price) * (end - start).days,
+            status=status,
+        )
+        db.add(booking)
+        db.commit()
+        db.refresh(booking)
+        return booking
+    finally:
+        db.close()
+
+
+def get_token(client, path="/login"):
+    response = client.get(path)
+    match = CSRF_RE.search(response.text)
+    assert match, f"No CSRF token rendered at {path}"
+    return match.group(1)
+
+
+def login(client, user):
+    token = get_token(client, "/login")
+    response = client.post(
+        "/login",
+        data={"email": user.email, "password": PASSWORD, "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303, response.text
+    return get_token(client, "/")
+
+
+def dates(offset_start=2, length=3):
+    start = date.today() + timedelta(days=offset_start)
+    return start, start + timedelta(days=length)
+
+
+def booking_count(env):
+    db = env.Session()
+    try:
+        return db.scalar(select(func.count()).select_from(Booking))
+    finally:
+        db.close()
+
+
+def booking_status(env, booking_id):
+    db = env.Session()
+    try:
+        return db.get(Booking, booking_id).status
+    finally:
+        db.close()
+
+
+def test_renter_booking_calculates_days_and_total(env):
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    start, end = dates()
+    response = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={"start_date": start.isoformat(), "end_date": end.isoformat(), "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/bookings"
+    db = env.Session()
+    try:
+        booking = db.scalar(select(Booking))
+        assert booking.rental_days == 3
+        assert booking.total_price == Decimal("300.00")
+        assert booking.status == "pending"
+    finally:
+        db.close()
+
+
+def test_owner_cannot_rent_own_product(env):
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    start, end = dates()
+    response = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={"start_date": start.isoformat(), "end_date": end.isoformat(), "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/login"
+    assert booking_count(env) == 0
+
+
+def test_past_start_date_is_rejected(env):
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={
+            "start_date": (date.today() - timedelta(days=1)).isoformat(),
+            "end_date": (date.today() + timedelta(days=3)).isoformat(),
+            "csrf": token,
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert booking_count(env) == 0
+
+
+def test_end_date_must_be_after_start_date(env):
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    start = date.today() + timedelta(days=3)
+    response = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={"start_date": start.isoformat(), "end_date": start.isoformat(), "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert booking_count(env) == 0
+
+
+def test_overlapping_confirmed_booking_is_rejected(env):
+    start, end = dates()
+    make_booking(env.Session, env.product, env.renter, start, end, status="approved")
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={
+            "start_date": (start + timedelta(days=1)).isoformat(),
+            "end_date": (end + timedelta(days=1)).isoformat(),
+            "csrf": token,
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert booking_count(env) == 1
+
+
+def test_missing_or_invalid_csrf_is_rejected(env):
+    login(env.client, env.renter)
+    start, end = dates()
+    for token in ("", "wrong-token"):
+        response = env.client.post(
+            f"/products/{env.product.id}/book",
+            data={"start_date": start.isoformat(), "end_date": end.isoformat(), "csrf": token},
+            follow_redirects=False,
+        )
+        assert response.status_code == 400
+    assert booking_count(env) == 0
+
+
+def test_owner_cannot_edit_or_decide_on_another_owners_records(env):
+    booking = make_booking(env.Session, env.product, env.renter, *dates())
+    login(env.client, env.other_owner)
+    token = get_token(env.client, "/")
+    edit = env.client.post(
+        f"/owner/products/{env.product.id}/edit",
+        data={
+            "name": "Hijacked", "category": "Cameras", "description": "x",
+            "daily_price": "1", "rate_unit": "day", "pickup_location": "x",
+            "condition": "Good", "csrf": token,
+        },
+        follow_redirects=False,
+    )
+    decision = env.client.post(
+        f"/bookings/{booking.id}/decision",
+        data={"decision": "approved", "csrf": token},
+        follow_redirects=False,
+    )
+    assert edit.status_code == 403
+    assert decision.status_code == 403
+    assert booking_status(env, booking.id) == "pending"
+
+
+def test_renter_cannot_make_booking_decision(env):
+    booking = make_booking(env.Session, env.product, env.renter, *dates())
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/bookings/{booking.id}/decision",
+        data={"decision": "approved", "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 403
+    assert booking_status(env, booking.id) == "pending"
+
+
+def test_owner_sees_decision_controls_for_pending_booking(env):
+    make_booking(env.Session, env.product, env.renter, *dates())
+    login(env.client, env.owner)
+    response = env.client.get("/bookings")
+    assert response.status_code == 200
+    assert "Approve" in response.text
+    assert "Reject" in response.text
+
+
+def test_handover_requires_approved_status(env):
+    booking = make_booking(env.Session, env.product, env.renter, *dates(), status="pending")
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/bookings/{booking.id}/handover",
+        data={"csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert booking_status(env, booking.id) == "pending"
+
+
+def test_return_requires_handed_over_status(env):
+    booking = make_booking(env.Session, env.product, env.renter, *dates(), status="approved")
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/bookings/{booking.id}/returned",
+        data={"csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert booking_status(env, booking.id) == "approved"
+
+
+def test_second_overlapping_request_cannot_be_approved(env):
+    start, end = dates()
+    first = make_booking(env.Session, env.product, env.renter, start, end)
+    second = make_booking(
+        env.Session, env.product, env.renter,
+        start + timedelta(days=1), end + timedelta(days=1),
+    )
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    approve_first = env.client.post(
+        f"/bookings/{first.id}/decision",
+        data={"decision": "approved", "csrf": token},
+        follow_redirects=False,
+    )
+    approve_second = env.client.post(
+        f"/bookings/{second.id}/decision",
+        data={"decision": "approved", "csrf": token},
+        follow_redirects=False,
+    )
+    assert approve_first.status_code == 303
+    assert approve_second.status_code == 303
+    assert booking_status(env, first.id) == "approved"
+    assert booking_status(env, second.id) == "pending"
+
+
+def test_invalid_and_oversized_uploads_are_rejected(env):
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    form = {
+        "name": "New Listing", "category": "Cameras", "description": "x",
+        "daily_price": "10", "rate_unit": "day", "pickup_location": "Hyderabad",
+        "condition": "Good", "csrf": token,
+    }
+    bad_type = env.client.post(
+        "/owner/products/new",
+        data=form,
+        files={"image": ("payload.txt", b"not an image", "text/plain")},
+        follow_redirects=False,
+    )
+    oversized = env.client.post(
+        "/owner/products/new",
+        data=form,
+        files={"image": ("large.png", b"\x89PNG\r\n\x1a\n" + b"0" * 6_000_000, "image/png")},
+        follow_redirects=False,
+    )
+    assert bad_type.status_code == 303
+    assert oversized.status_code == 303
+    db = env.Session()
+    try:
+        assert db.scalar(select(func.count()).select_from(Product).where(Product.name == "New Listing")) == 0
+    finally:
+        db.close()
+
+
+def test_non_admin_cannot_moderate(env):
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/admin/products/{env.product.id}/moderate",
+        data={"action": "deactivate", "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 403
+
+
+def test_admin_can_moderate_listing(env):
+    login(env.client, env.admin)
+    token = get_token(env.client, "/")
+    response = env.client.post(
+        f"/admin/products/{env.product.id}/moderate",
+        data={"action": "deactivate", "csrf": token},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    db = env.Session()
+    try:
+        assert db.get(Product, env.product.id).is_active is False
+    finally:
+        db.close()
+
+
+def test_full_booking_workflow(env):
+    login(env.client, env.renter)
+    token = get_token(env.client, "/")
+    start, end = dates()
+    created = env.client.post(
+        f"/products/{env.product.id}/book",
+        data={"start_date": start.isoformat(), "end_date": end.isoformat(), "csrf": token},
+        follow_redirects=False,
+    )
+    assert created.status_code == 303
+    db = env.Session()
+    try:
+        booking_id = db.scalar(select(Booking.id))
+    finally:
+        db.close()
+
+    owner_client = TestClient(app)
+    token = login(owner_client, env.owner)
+    for path, expected in (
+        (f"/bookings/{booking_id}/decision", "approved"),
+        (f"/bookings/{booking_id}/handover", "handed_over"),
+        (f"/bookings/{booking_id}/returned", "returned"),
+    ):
+        data = {"csrf": token}
+        if path.endswith("decision"):
+            data["decision"] = "approved"
+        response = owner_client.post(path, data=data, follow_redirects=False)
+        assert response.status_code == 303
+        assert booking_status(env, booking_id) == expected
+
+
+def test_product_discovery_filters(env):
+    response = env.client.get("/products", params={"q": "Canon"})
+    assert "Canon Camera Kit" in response.text
+    assert "City Bicycle" not in response.text
+
+    response = env.client.get("/products", params={"category": "Sports"})
+    assert "City Bicycle" in response.text
+    assert "Canon Camera Kit" not in response.text
+
+    response = env.client.get("/products", params={"location": "Hyderabad"})
+    assert "Canon Camera Kit" in response.text
+    assert "City Bicycle" not in response.text

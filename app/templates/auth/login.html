@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Login — RentIt{% endblock %}
+{% block content %}<div class="auth-layout"><div class="form-card"><p class="eyebrow">RentIt access</p><h1>Welcome back</h1><form method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}"><label>Email<input required type="email" name="email"></label>
+<label>Password<input required type="password" name="password"></label><button class="button">Login</button></form>
+<p>New here? <a href="/register/renter">Register as renter</a> or <a href="/register/owner">owner</a>.</p></div><aside class="auth-art"><span>RENTIT / 02</span><strong>Your next<br>adventure<br>starts here.</strong><small>Real products. Local owners.</small></aside></div>{% endblock %}

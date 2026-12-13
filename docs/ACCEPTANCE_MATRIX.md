@@ -1,0 +1,37 @@
+# RentIt Acceptance Matrix
+
+This matrix maps the DOCX requirements to the implemented application and verification evidence.
+
+| DOCX requirement | Implementation | Evidence |
+|---|---|---|
+| Three roles: Owner, Renter, Admin | `User.role`, protected route checks | `tests/test_http_routes.py`, `tests/test_business_rules.py`, role screenshots |
+| Registration/login/logout/session expiry | `register`, `login`, `logout`, signed one-hour session cookie | `test_http_routes.py`, browser workflow |
+| Password hashing | Argon2id through `pwdlib`; legacy PBKDF2 hashes still verify | `test_passwords_are_hashed_and_verifiable` |
+| Profile view/update | `/profile`, `/profile/edit` with ownership of the profile record | Server-rendered profile templates |
+| Product listing management | Owner create/edit/availability/deactivate routes | Owner templates, `owned_product()` checks, `test_owner_cannot_edit_or_decide_on_another_owners_records` |
+| Product images | Multipart upload, generated filenames, type/size validation | `save_image()`, `test_invalid_and_oversized_uploads_are_rejected` |
+| Name/category/location discovery | GET form and SQLAlchemy filters | `/products`, `test_product_discovery_filters` |
+| Date and price calculation | Backend date validation, `end - start` rental days, daily price | `test_booking_date_rules`, `test_renter_booking_calculates_days_and_total` |
+| Overlap prevention | Confirmed-booking date query at request and approval time | `test_overlapping_confirmed_booking_is_rejected`, `test_second_overlapping_request_cannot_be_approved` |
+| Booking status workflow | `pending → approved/rejected → handed_over → returned` | `test_full_booking_workflow`, `test_owner_sees_decision_controls_for_pending_booking`, `test_handover_requires_approved_status`, `test_return_requires_handed_over_status` |
+| Admin user/listing management | Admin dashboard, moderation, and user activation routes | `admin.html`, `test_admin_can_moderate_listing`, admin screenshot |
+| Reported product review | Authenticated report form and admin report list | `/products/{id}/report`, admin dashboard |
+| CSRF protection | Session token on every state-changing form | `test_missing_or_invalid_csrf_is_rejected`, POST route tests |
+| Ownership checks | Product and booking owner verification | `owned_product()` and `owner_booking()`; ID-tampering tests |
+| Role authorization | `require_user()` on owner, renter, and admin routes | `test_non_admin_cannot_moderate`, `test_renter_cannot_make_booking_decision` |
+| Owner cannot rent own product | Renter-only booking route plus owner check | `test_owner_cannot_rent_own_product` |
+| Alembic migrations | `alembic/versions/0001_initial.py`, `0002_reference_alignment.py`, `0003_listing_rate_unit.py` | `alembic upgrade head` |
+| Server-rendered frontend | Jinja2 inheritance and normal HTML forms, no frontend JavaScript | `app/templates/`, repository scan for `<script>`/`.js` |
+| Relational model scope | Six entities: `User`, `OwnerProfile`, `RenterProfile`, `Product`, `Booking`, `Report` | `app/models.py`, `docs/ERD.md` |
+
+## Verification commands
+
+```powershell
+alembic upgrade head
+python -m compileall -q app tests scripts
+python -m pytest -q
+```
+
+`pytest` covers every documented route plus the invalid paths listed in section 6 of `PROJECT_REQUIREMENTS.md`: self-rental, past dates, invalid date order, confirmed overlap, ID tampering, non-owner decisions, premature handover, invalid/oversized uploads, missing/invalid CSRF, and non-admin moderation.
+
+The application must also be demonstrated manually for Owner, Renter, and Admin.

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Profile — RentIt{% endblock %}
+{% block content %}<div class="form-card"><h1>{{ user.full_name }}</h1><p>{{ user.email }} · {{ user.role }}</p><p>Phone: {{ profile.phone if profile else "—" }}</p><p>Location: {{ profile.location if profile else "—" }}</p>{% if profile and user.role == "owner" %}<p>{{ profile.bio }}</p>{% endif %}<a class="button" href="/profile/edit">Edit profile</a></div>{% endblock %}
