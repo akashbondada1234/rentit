@@ -10,7 +10,9 @@ This matrix maps the DOCX requirements to the implemented application and verifi
 | Profile view/update | `/profile`, `/profile/edit` with ownership of the profile record | Server-rendered profile templates |
 | Product listing management | Owner create/edit/availability/deactivate routes | Owner templates, `owned_product()` checks, `test_owner_cannot_edit_or_decide_on_another_owners_records` |
 | Product images | Multipart upload, generated filenames, type/size validation | `save_image()`, `test_invalid_and_oversized_uploads_are_rejected` |
-| Name/category/location discovery | GET form and SQLAlchemy filters | `/products`, `test_product_discovery_filters` |
+| Name/category/location discovery | Home and `/products` GET forms with SQLAlchemy filters | `test_product_discovery_filters`, `test_home_page_exposes_get_discovery_form` |
+| Role-specific dashboards | Owner dashboard lists incoming requests with actions and listing summary; renter dashboard lists bookings | `test_owner_dashboard_shows_incoming_request_actions`, `docs/screenshots/` |
+| Validation feedback | Flash messages and repopulated form values after server-side errors | `test_validation_errors_preserve_submitted_values` |
 | Date and price calculation | Backend date validation, `end - start` rental days, daily price | `test_booking_date_rules`, `test_renter_booking_calculates_days_and_total` |
 | Overlap prevention | Confirmed-booking date query at request and approval time | `test_overlapping_confirmed_booking_is_rejected`, `test_second_overlapping_request_cannot_be_approved` |
 | Booking status workflow | `pending → approved/rejected → handed_over → returned` | `test_full_booking_workflow`, `test_owner_sees_decision_controls_for_pending_booking`, `test_handover_requires_approved_status`, `test_return_requires_handed_over_status` |
@@ -20,7 +22,7 @@ This matrix maps the DOCX requirements to the implemented application and verifi
 | Ownership checks | Product and booking owner verification | `owned_product()` and `owner_booking()`; ID-tampering tests |
 | Role authorization | `require_user()` on owner, renter, and admin routes | `test_non_admin_cannot_moderate`, `test_renter_cannot_make_booking_decision` |
 | Owner cannot rent own product | Renter-only booking route plus owner check | `test_owner_cannot_rent_own_product` |
-| Alembic migrations | `alembic/versions/0001_initial.py`, `0002_reference_alignment.py`, `0003_listing_rate_unit.py` | `alembic upgrade head` |
+| Alembic migrations | `0001_initial.py`, `0002_reference_alignment.py`, `0003_listing_rate_unit.py`, `0004_product_created_at.py`, `0005_model_indexes.py` | `alembic upgrade head` |
 | Server-rendered frontend | Jinja2 inheritance and normal HTML forms, no frontend JavaScript | `app/templates/`, repository scan for `<script>`/`.js` |
 | Relational model scope | Six entities: `User`, `OwnerProfile`, `RenterProfile`, `Product`, `Booking`, `Report` | `app/models.py`, `docs/ERD.md` |
 

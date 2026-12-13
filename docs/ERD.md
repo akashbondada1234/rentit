@@ -39,6 +39,7 @@ erDiagram
       text description
       decimal daily_price
       string rate_unit
+      datetime created_at
       string pickup_location
       string condition
       string image_path

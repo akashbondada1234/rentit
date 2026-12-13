@@ -39,7 +39,9 @@ def startup():
 
 
 def context(request: Request, **values):
-    values.update({"request": request, "current_user": current_user(request), "csrf": csrf_token(request)})
+    values.update({"request": request, "current_user": current_user(request),
+                   "csrf": csrf_token(request),
+                   "form_values": request.session.pop("form_values", {})})
     return values
 
 
@@ -63,8 +65,10 @@ def redirect(path: str):
     return RedirectResponse(path, status_code=303)
 
 
-def fail(request: Request, path: str, message: str):
+def fail(request: Request, path: str, message: str, values: dict | None = None):
     request.session["flash"] = message
+    if values is not None:
+        request.session["form_values"] = values
     return redirect(path)
 
 
@@ -115,8 +119,9 @@ async def save_image(upload: UploadFile):
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
-    products = db.scalars(select(Product).where(Product.is_active, Product.is_available).order_by(Product.created_at if hasattr(Product, "created_at") else Product.id.desc()).limit(12)).all()
-    return render(request, "home.html", products=products)
+    products = db.scalars(select(Product).where(Product.is_active, Product.is_available).order_by(Product.created_at.desc()).limit(12)).all()
+    categories = db.scalars(select(Product.category).distinct().order_by(Product.category)).all()
+    return render(request, "home.html", products=products, categories=categories)
 
 
 @app.get("/dashboard")
@@ -126,8 +131,18 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         return redirect("/login")
     if user.role == "owner":
         products = db.scalars(select(Product).where(Product.owner_id == user.id).order_by(Product.id.desc())).all()
-        incoming = db.scalars(select(Booking).join(Product).where(Product.owner_id == user.id, Booking.status == "pending")).all()
-        return render(request, "owner/dashboard.html", products=products, pending_count=len(incoming), dashboard_user=user)
+        incoming = db.scalars(
+            select(Booking).join(Product)
+            .where(Product.owner_id == user.id, Booking.status == "pending")
+            .options(joinedload(Booking.product), joinedload(Booking.renter))
+            .order_by(Booking.id.desc())
+        ).all()
+        active_rentals = db.scalars(
+            select(Booking).join(Product)
+            .where(Product.owner_id == user.id, Booking.status.in_({"approved", "handed_over"}))
+        ).all()
+        return render(request, "owner/dashboard.html", products=products, incoming=incoming,
+                      pending_count=len(incoming), active_count=len(active_rentals), dashboard_user=user)
     if user.role == "renter":
         rows = db.scalars(select(Booking).where(Booking.renter_id == user.id).options(joinedload(Booking.product)).order_by(Booking.id.desc()).limit(6)).all()
         return render(request, "renter/dashboard.html", bookings=rows)
@@ -149,7 +164,8 @@ def register(request: Request, role: str, email: str = Form(...), password: str 
         return HTMLResponse("Invalid request", status_code=400)
     email = email.strip().lower()
     if len(password) < 8 or not email or db.scalar(select(User).where(User.email == email)):
-        return fail(request, f"/register/{role}", "Use a unique email and a password of at least 8 characters.")
+        return fail(request, f"/register/{role}", "Use a unique email and a password of at least 8 characters.",
+                    {"email": email, "full_name": full_name, "phone": phone, "location": location})
     user = User(email=email, password_hash=hash_password(password), full_name=full_name.strip(), role=role)
     db.add(user)
     db.flush()
@@ -171,7 +187,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...),
           csrf: str = Form(""), db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == email.strip().lower()))
     if not post_ok(request, csrf) or not user or not user.is_active or not verify_password(password, user.password_hash):
-        return fail(request, "/login", "Invalid credentials or inactive account.")
+        return fail(request, "/login", "Invalid credentials or inactive account.", {"email": email})
     request.session.clear()
     request.session["user_id"] = user.id
     request.session["role"] = user.role
@@ -245,17 +261,20 @@ async def new_product(request: Request, name: str = Form(...), category: str = F
     user = require_user(request, db, "owner")
     if not user or not post_ok(request, csrf):
         return HTMLResponse("Unauthorized or invalid CSRF token", status_code=403)
+    values = {"name": name, "category": category, "description": description,
+              "daily_price": daily_price, "rate_unit": rate_unit,
+              "pickup_location": pickup_location, "condition": condition}
     if rate_unit != "day":
-        return fail(request, "/owner/products/new", "Only daily rental pricing is supported.")
+        return fail(request, "/owner/products/new", "Only daily rental pricing is supported.", values)
     try:
         price = Decimal(daily_price)
         if price <= 0:
             raise InvalidOperation
     except InvalidOperation:
-        return fail(request, "/owner/products/new", "Daily price must be positive.")
+        return fail(request, "/owner/products/new", "Daily price must be positive.", values)
     image_path = await save_image(image)
     if not image_path:
-        return fail(request, "/owner/products/new", "Upload a valid JPG, PNG, or WebP image under the size limit.")
+        return fail(request, "/owner/products/new", "Upload a valid JPG, PNG, or WebP image under the size limit.", values)
     db.add(Product(owner_id=user.id, name=name.strip(), category=category.strip(), description=description.strip(),
                    daily_price=price, rate_unit=rate_unit, pickup_location=pickup_location.strip(), condition=condition.strip(),
                    image_path=image_path))
@@ -287,14 +306,17 @@ async def edit_product(request: Request, product_id: int, name: str = Form(...),
     product = owned_product(request, db, product_id)
     if not product or not post_ok(request, csrf):
         return HTMLResponse("Unauthorized or invalid CSRF token", status_code=403)
+    values = {"name": name, "category": category, "description": description,
+              "daily_price": daily_price, "rate_unit": rate_unit,
+              "pickup_location": pickup_location, "condition": condition}
     if rate_unit != "day":
-        return fail(request, f"/owner/products/{product_id}/edit", "Only daily rental pricing is supported.")
+        return fail(request, f"/owner/products/{product_id}/edit", "Only daily rental pricing is supported.", values)
     try:
         price = Decimal(daily_price)
         if price <= 0:
             raise InvalidOperation
     except InvalidOperation:
-        return fail(request, f"/owner/products/{product_id}/edit", "Daily price must be positive.")
+        return fail(request, f"/owner/products/{product_id}/edit", "Daily price must be positive.", values)
     product.name, product.category, product.description = name.strip(), category.strip(), description.strip()
     product.daily_price, product.rate_unit = price, rate_unit
     product.pickup_location, product.condition = pickup_location.strip(), condition.strip()
@@ -351,7 +373,7 @@ def product_detail(request: Request, product_id: int, db: Session = Depends(get_
     product = db.scalar(select(Product).options(joinedload(Product.owner)).where(Product.id == product_id, Product.is_active))
     if not product:
         return HTMLResponse("Product not found", status_code=404)
-    return render(request, "products/detail.html", product=product)
+    return render(request, "products/detail.html", product=product, today=date.today())
 
 
 @app.post("/products/{product_id}/book")
@@ -362,15 +384,18 @@ def book_product(request: Request, product_id: int, start_date: str = Form(...),
     dates = parse_dates(start_date, end_date)
     if not user:
         return redirect("/login")
+    dates_values = {"start_date": start_date, "end_date": end_date}
     if not post_ok(request, csrf) or not product or not product.is_active or not product.is_available:
         return HTMLResponse("Invalid request", status_code=400)
     if product.owner_id == user.id:
-        return fail(request, f"/products/{product_id}", "Owners cannot rent their own products.")
+        return fail(request, f"/products/{product_id}", "Owners cannot rent their own products.", dates_values)
     if not dates:
-        return fail(request, f"/products/{product_id}", "End date must be after today and after start date.")
+        return fail(request, f"/products/{product_id}",
+                    "End date must be after today and after start date.", dates_values)
     start, end = dates
     if overlap_exists(db, product.id, start, end):
-        return fail(request, f"/products/{product_id}", "Those dates overlap a confirmed booking.")
+        return fail(request, f"/products/{product_id}",
+                    "Those dates overlap a confirmed booking.", dates_values)
     days = (end - start).days
     db.add(Booking(product_id=product.id, renter_id=user.id, start_date=start, end_date=end,
                    rental_days=days, total_price=product.daily_price * days, status="pending"))

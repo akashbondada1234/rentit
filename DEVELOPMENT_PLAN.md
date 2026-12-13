@@ -247,7 +247,7 @@ Verification completed:
 
 - `python -m compileall -q app tests` passed.
 - `alembic upgrade head` passed on a clean SQLite database.
-- `python -m pytest -q` passed: **24 tests passed** (routes + business rules).
+- `python -m pytest -q` passed: **28 tests passed** (routes + business rules).
 - Browser form integration passed for registration, login, profile access, product upload, search/filter, and booking status transitions.
 - End-to-end booking workflow passed: requested → approved → handed_over → returned.
 - Screenshots were captured for home, Owner bookings, Renter bookings, and Admin dashboard.

@@ -282,6 +282,60 @@ def test_renter_cannot_make_booking_decision(env):
     assert booking_status(env, booking.id) == "pending"
 
 
+def test_home_page_exposes_get_discovery_form(env):
+    response = env.client.get("/")
+    assert response.status_code == 200
+    assert 'action="/products"' in response.text
+    for field in ('name="q"', 'name="category"', 'name="location"'):
+        assert field in response.text
+
+
+def test_owner_dashboard_shows_incoming_request_actions(env):
+    make_booking(env.Session, env.product, env.renter, *dates())
+    login(env.client, env.owner)
+    response = env.client.get("/dashboard")
+    assert response.status_code == 200
+    assert "Incoming requests" in response.text
+    assert "Canon Camera Kit" in response.text
+    assert "Renter One" in response.text
+    assert "Approve" in response.text
+    assert "Reject" in response.text
+    assert "Your listings" in response.text
+
+
+def test_product_detail_shows_availability_and_pricing_guidance(env):
+    response = env.client.get(f"/products/{env.product.id}")
+    assert response.status_code == 200
+    assert "Available for rent" in response.text
+    assert "end date is exclusive" in response.text
+    assert "daily rate × rental days" in response.text
+
+
+def test_validation_errors_preserve_submitted_values(env):
+    token = get_token(env.client, "/login")
+    response = env.client.post(
+        "/login",
+        data={"email": "someone@test.local", "password": "wrong-password", "csrf": token},
+        follow_redirects=True,
+    )
+    assert 'value="someone@test.local"' in response.text
+
+    login(env.client, env.owner)
+    token = get_token(env.client, "/")
+    form = {
+        "name": "Keep My Listing", "category": "Cameras", "description": "Draft",
+        "daily_price": "-5", "rate_unit": "day", "pickup_location": "Hyderabad",
+        "condition": "Good", "csrf": token,
+    }
+    response = env.client.post(
+        "/owner/products/new",
+        data=form,
+        files={"image": ("photo.png", b"\x89PNG\r\n\x1a\nx", "image/png")},
+        follow_redirects=True,
+    )
+    assert 'value="Keep My Listing"' in response.text
+
+
 def test_owner_sees_decision_controls_for_pending_booking(env):
     make_booking(env.Session, env.product, env.renter, *dates())
     login(env.client, env.owner)

@@ -54,6 +54,7 @@ class Product(Base):
     image_path: Mapped[str] = mapped_column(String(255), default="")
     is_available: Mapped[bool] = mapped_column(Boolean, default=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     owner: Mapped[User] = relationship(back_populates="products")
     bookings: Mapped[list["Booking"]] = relationship(back_populates="product", cascade="all, delete-orphan")
     reports: Mapped[list["Report"]] = relationship(back_populates="product", cascade="all, delete-orphan")

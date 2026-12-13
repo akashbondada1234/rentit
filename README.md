@@ -81,6 +81,8 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 - `docs/USER_FLOW.md` — successful and invalid workflow diagram
 - `docs/ROUTES.md` — HTTP route matrix
 - `docs/ACCEPTANCE_MATRIX.md` — DOCX requirement-to-implementation evidence
+- `docs/HANDBOOK_ALIGNMENT.md` — section-by-section cross-check against the live handbook
+- `docs/DEMO.md` — scripted end-to-end evaluation walkthrough
 - `docs/screenshots/` — public, Owner, Renter, and Admin workflow evidence (see `docs/screenshots/README.md`)
 
 ## Tests

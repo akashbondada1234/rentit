@@ -1,0 +1,93 @@
+# RentIt Demonstration Guide
+
+A short end-to-end walkthrough for evaluation. Run the application first:
+
+```powershell
+alembic upgrade head
+python -m scripts.seed_demo
+uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>.
+
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Owner | `demo-owner@example.com` | `password123` |
+| Renter | `demo-renter@example.com` | `password123` |
+| Admin | `admin@example.com` | `change-this-password` |
+
+## 1. Discovery (public / Renter)
+
+1. Open the home page and use the search form with a product name, category, or location.
+2. Open **Browse** to see the three GET filters and the full catalogue.
+3. Open a product to view its image, description, owner, condition, rate, and availability.
+
+Expected: results are filtered by SQLAlchemy on the server; no JavaScript is used.
+
+## 2. Owner creates a listing
+
+1. Log in as the owner.
+2. Open **My products → Add product**.
+3. Enter a name, category, description, daily rate, pickup location, condition, and a JPG/PNG/WebP image under 5 MB.
+4. Save.
+
+Expected: the listing appears in **My products** and on the public catalogue. Invalid file types, oversized files, negative prices, and non-daily rate units are rejected with a message, and entered values are preserved.
+
+## 3. Renter requests a booking
+
+1. Log in as the renter.
+2. Open a product and choose a start date and end date (end date exclusive).
+3. Submit the request.
+
+Expected: the request is stored as **Pending**; rental days are `end - start`; the total is `daily rate × rental days`. Past dates, equal/reversed dates, and dates overlapping an approved booking are rejected.
+
+## 4. Owner approves and completes the rental
+
+1. Log in as the owner and open **Dashboard** or **Bookings**.
+2. On the pending request, choose **Approve** (or **Reject**).
+3. For an approved request, choose **Handover**.
+4. For a handed-over request, choose **Mark returned**.
+
+Expected status sequence:
+
+```text
+Pending → Approved → Handed Over → Returned
+```
+
+A rejected request ends the workflow. Handover is blocked before approval, and return is blocked before handover.
+
+## 5. Availability and overlap demonstration
+
+1. Create two pending requests for the same product with overlapping dates.
+2. Approve the first request.
+3. Try to approve the second.
+
+Expected: the second approval is rejected because availability is re-checked inside a transaction.
+
+## 6. Admin oversight
+
+1. Log in as the admin.
+2. Open **Admin**.
+3. Activate or deactivate a user.
+4. Approve, deactivate, or remove a listing.
+5. Review any reported listings.
+
+Expected: only admins can reach these actions; owner and renter attempts return `403`.
+
+## 7. Security checks worth showing
+
+- Submit a POST form without the CSRF field → rejected.
+- Change a product or booking ID in the URL while logged in as another user → `403` or redirect, never data access.
+- Open `/owner/products` as a renter or `/admin` as an owner → redirected to login.
+- Upload a `.txt` file or a file over 5 MB → rejected.
+- Inspect the browser source → no `<script>` tags and no frontend API calls.
+
+## Automated evidence
+
+```powershell
+python -m pytest -q
+```
+
+Expected: **28 passed**, covering every documented route, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.

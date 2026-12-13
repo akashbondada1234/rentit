@@ -2,6 +2,12 @@
 {% block content %}
 <section class="hero"><div class="hero-copy"><p class="eyebrow">The local rental marketplace</p><h1>More access.<br><em>Less ownership.</em></h1><p>Find the gear, equipment, and everyday essentials you need for your next idea, trip, or gathering.</p><div class="hero-actions"><a class="button" href="/products">Explore the collection <span>→</span></a><a class="text-link" href="/register/owner">List your product</a></div></div><div class="hero-art"><img class="hero-photo" src="/static/catalog/lifestyle-1.jpg" alt="Friends enjoying a shared outdoor experience"><span class="photo-badge">Rental inspiration</span></div></section>
 <section class="trust-row"><div><strong>01</strong><span>Discover locally</span></div><div><strong>02</strong><span>Request your dates</span></div><div><strong>03</strong><span>Make it yours</span></div></section>
+<form class="filters home-filters" method="get" action="/products">
+  <input name="q" placeholder="Search by product name">
+  <select name="category"><option value="">All categories</option>{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select>
+  <input name="location" placeholder="Pickup location">
+  <button class="button">Search products</button>
+</form>
 <div class="section-heading"><div><p class="eyebrow">Curated for you</p><h2>Ready when you are.</h2></div><a class="text-link" href="/products">View all products →</a></div>
 <div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p>No products are available yet.</p>{% endfor %}</div>
 {% endblock %}
