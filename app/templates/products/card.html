@@ -6,8 +6,8 @@
     <p class="card-desc">{{ product.description }}</p>
     <div class="price-row"><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }}</strong><small>/ {{ product.rate_unit }}</small></div>
     <div class="card-foot">
-      <span class="pin">◉ {{ product.pickup_location }}</span>
-      <a class="view-link" href="/products/{{ product.id }}">View details →</a>
+      <span class="pin"><svg class="i"><use href="#i-pin"></use></svg>{{ product.pickup_location }}</span>
+      <a class="view-link" href="/products/{{ product.id }}">View Details <svg class="i"><use href="#i-arrow-right"></use></svg></a>
     </div>
   </div>
 </article>

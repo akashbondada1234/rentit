@@ -1,10 +1,9 @@
 {% extends "base.html" %}{% block title %}{{ product.name }} — RentIt{% endblock %}
 {% block content %}
-<a class="back-link" href="/products">← Back to listings</a>
+<a class="back-link" href="/products"><svg class="i"><use href="#i-arrow-left"></use></svg>Back to Listings</a>
 <div class="page-head">
   <div>
-    <p class="eyebrow">{{ product.category }} · {{ product.pickup_location }}</p>
-    <h1>{{ "Request a booking" if request.session.get('role') == 'renter' else product.name }}</h1>
+    <h1>{{ "Request a Booking" if request.session.get('role') == 'renter' else product.name }}</h1>
     <p>{{ "Select your rental dates and submit a booking request to the owner." if request.session.get('role') == 'renter' else "Everything you need to know before requesting this item." }}</p>
   </div>
 </div>
@@ -17,15 +16,15 @@
         <h2>{{ product.name }}</h2>
         <p>{{ product.description }}</p>
         <ul class="meta-list">
-          <li><span class="meta-icon">◈</span>Category <strong>{{ product.category }}</strong></li>
-          <li><span class="meta-icon">◉</span>Location <strong>{{ product.pickup_location }}</strong></li>
-          <li><span class="meta-icon">◎</span>Owner <strong>{{ product.owner.full_name }}</strong></li>
-          <li><span class="meta-icon">✦</span>Condition <strong>{{ product.condition }}</strong></li>
+          <li><svg class="i"><use href="#i-tag"></use></svg><span>Category</span> <strong>{{ product.category }}</strong></li>
+          <li><svg class="i"><use href="#i-pin"></use></svg><span>Location</span> <strong>{{ product.pickup_location }}</strong></li>
+          <li><svg class="i"><use href="#i-user"></use></svg><span>Owner</span> <strong>{{ product.owner.full_name }}</strong></li>
+          <li><svg class="i"><use href="#i-sparkle"></use></svg><span>Condition</span> <strong>{{ product.condition }}</strong></li>
         </ul>
       </div>
       <div class="rate-box">
-        <span>Rental rate</span>
-        <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} / {{ product.rate_unit }}</strong>
+        <span>Rental Rate</span>
+        <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></strong>
         <span class="availability{{ '' if product.is_available else ' paused' }}">{{ "Available for rent" if product.is_available else "Currently unavailable" }}</span>
       </div>
       <p class="pricing-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days.</p>
@@ -33,36 +32,37 @@
 
     {% if request.session.get('user_id') and request.session.get('role') == 'renter' %}
       {% if product.is_available %}
-      <section class="form-card booking-form-card">
-        <h2>Booking details</h2>
+      <section class="booking-form-card">
+        <h2><svg class="i"><use href="#i-calendar"></use></svg>Booking Details</h2>
         <form method="post" action="/products/{{ product.id }}/book">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <div class="date-grid">
-            <label>Start date *<input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
-            <label>End date *<input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
+            <label>Start Date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
+            <label>End Date <span>*</span><input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
           </div>
           <div class="estimate-band">
-            <div><span>Duration</span><strong>Counted in days</strong></div>
-            <div><span>Estimated total</span><strong>Rate × days</strong><p class="muted">The total is confirmed after the server validates your dates and checks for overlaps.</p></div>
+            <div><span class="eb-head"><svg class="i"><use href="#i-calendar"></use></svg>Duration</span><strong style="font-size:1.15rem">Counted in days</strong></div>
+            <div><span class="eb-head"><svg class="i"><use href="#i-coins"></use></svg>Estimated Total</span><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>× rental days</small></strong></div>
           </div>
-          <button class="button button-block">Submit booking request</button>
+          <p class="booking-note">The server confirms the exact number of days and the total when you submit. Overlapping confirmed bookings are blocked.</p>
+          <button class="button button-block"><svg class="i i-sm"><use href="#i-send"></use></svg>Submit Booking Request</button>
         </form>
       </section>
       {% else %}
       <section class="info-card">
-        <h2>Listing paused</h2>
+        <h2><svg class="i"><use href="#i-info"></use></svg>Listing paused</h2>
         <p class="muted">This listing is paused by the owner. Please explore other products while it is unavailable.</p>
-        <a class="button" href="/products">Browse listings</a>
+        <a class="button button-sm" href="/products">Browse Listings</a>
       </section>
       {% endif %}
     {% else %}
-    <section class="info-card">
-      <h2>{{ "This is your listing" if request.session.get('role') == 'owner' else "Want to rent this item?" }}</h2>
+    <section class="info-card white">
+      <h2><svg class="i"><use href="#i-{{ 'box' if request.session.get('role') == 'owner' else 'user' }}"></use></svg>{{ "This is your listing" if request.session.get('role') == 'owner' else "Want to rent this item?" }}</h2>
       <p class="muted">{{ "Manage availability, pricing, and requests from your owner workspace." if request.session.get('role') == 'owner' else "Log in as a renter to request this product for your dates." }}</p>
       {% if request.session.get('role') == 'owner' %}
-      <a class="button" href="/owner/products/{{ product.id }}/edit">Edit listing</a>
+      <a class="button button-sm" href="/owner/products/{{ product.id }}/edit">Edit Listing</a>
       {% else %}
-      <a class="button" href="/login">Log in as a renter</a>
+      <a class="button button-sm" href="/login">Log in as a Renter</a>
       {% endif %}
     </section>
     {% endif %}
@@ -71,14 +71,14 @@
     <form class="report-form" method="post" action="/products/{{ product.id }}/report">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label>Report this listing<input required name="reason" placeholder="Tell us what looks wrong"></label>
-      <button class="button-small reject">Report</button>
+      <button class="button-small reject"><svg class="i"><use href="#i-flag"></use></svg>Report</button>
     </form>
     {% endif %}
   </div>
 
   <aside class="booking-side">
     <section class="info-card">
-      <h2>Booking states</h2>
+      <h2><svg class="i"><use href="#i-info"></use></svg>Booking States</h2>
       <p class="muted">A booking goes through the following states, and each step is confirmed by the owner.</p>
       <ol class="states-flow">
         <li>Pending</li><li>Approved</li><li>Handed over</li><li>Returned</li>
@@ -87,16 +87,17 @@
     </section>
 
     {% if my_bookings %}
-    <section class="info-card">
-      <h2>Your bookings for this item</h2>
+    <section class="info-card white">
+      <h2 class="panel-title"><svg class="i"><use href="#i-layers"></use></svg>Your Bookings for this Item</h2>
       <ul class="history-list">
         {% for booking in my_bookings %}
         <li>
+          <span class="history-icon"><svg class="i"><use href="#i-calendar"></use></svg></span>
           <div class="history-date">
-            <strong>{{ booking.start_date }} → {{ booking.end_date }}</strong>
+            <strong>{{ booking.start_date }} – {{ booking.end_date }}</strong>
             <span>({{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }}) · Total ₹{{ "{:,.0f}".format(booking.total_price|float) }}</span>
           </div>
-          <span class="status status-{{ booking.status }}">{{ booking.status|replace('_', ' ')|title }}</span>
+          <span class="status status-{{ booking.status }}">{{ booking.status|status_label }}</span>
           <a class="button-small" href="/bookings?status={{ booking.status }}">View</a>
         </li>
         {% endfor %}

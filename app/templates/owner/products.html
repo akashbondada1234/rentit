@@ -1,12 +1,11 @@
-{% extends "base.html" %}{% block title %}My listings — RentIt{% endblock %}
+{% extends "base.html" %}{% block title %}My Listings — RentIt{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="eyebrow">Inventory manager</p>
-    <h1>My listings</h1>
-    <p>Create, edit, pause, and deactivate the products you make available for rent.</p>
+    <h1>My Listings</h1>
+    <p>Create, edit, pause and deactivate the products you make available for rent.</p>
   </div>
-  <a class="button" href="/owner/products/new">+ Add new listing</a>
+  <a class="button" href="/owner/products/new"><svg class="i i-sm"><use href="#i-plus"></use></svg>Add New Listing</a>
 </div>
 
 <div class="grid grid-3">
@@ -19,12 +18,12 @@
       <p class="card-desc">{{ product.description }}</p>
       <div class="price-row"><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }}</strong><small>/ {{ product.rate_unit }}</small></div>
       <div class="card-foot">
-        <span class="pin">◉ {{ product.pickup_location }}</span>
-        <a class="view-link" href="/owner/products/{{ product.id }}/edit">Edit listing →</a>
+        <span class="pin"><svg class="i"><use href="#i-pin"></use></svg>{{ product.pickup_location }}</span>
+        <a class="view-link" href="/owner/products/{{ product.id }}/edit">Edit <svg class="i"><use href="#i-arrow-right"></use></svg></a>
       </div>
-      <div class="inline">
-        <form class="inline" method="post" action="/owner/products/{{ product.id }}/availability"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small">{{ "Pause" if product.is_available else "Enable" }}</button></form>
-        {% if product.is_active %}<form class="inline" method="post" action="/owner/products/{{ product.id }}/deactivate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small reject">Deactivate</button></form>{% endif %}
+      <div class="actions-cell" style="margin-top:.6rem">
+        <form class="inline" method="post" action="/owner/products/{{ product.id }}/availability"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small"><svg class="i"><use href="#i-clock"></use></svg>{{ "Pause" if product.is_available else "Enable" }}</button></form>
+        {% if product.is_active %}<form class="inline" method="post" action="/owner/products/{{ product.id }}/deactivate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small reject"><svg class="i"><use href="#i-x"></use></svg>Deactivate</button></form>{% endif %}
       </div>
     </div>
   </article>

@@ -21,6 +21,13 @@ from .security import csrf_token, hash_password, valid_csrf, verify_password
 app = FastAPI(title="RentIt")
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, max_age=3600, same_site="lax", https_only=SESSION_HTTPS_ONLY)
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+templates.env.filters["status_label"] = lambda value: {
+    "pending": "Pending",
+    "approved": "Approved",
+    "handed_over": "Ongoing",
+    "returned": "Completed",
+    "rejected": "Rejected",
+}.get(value, value.replace("_", " ").title())
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
@@ -386,12 +393,12 @@ PRICE_RANGES = {
 BOOKING_STATUS_TABS = [
     ("pending", "Pending"),
     ("approved", "Approved"),
-    ("handed_over", "Handed over"),
-    ("returned", "Returned"),
+    ("handed_over", "Ongoing"),
+    ("returned", "Completed"),
     ("rejected", "Rejected"),
 ]
 OWNER_BOOKING_TABS = [
-    ("", "All bookings"),
+    ("", "All Bookings"),
     ("pending", "Pending"),
     ("approved", "Approved"),
     ("handed_over", "Ongoing"),

@@ -2,30 +2,30 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="eyebrow">The collection</p>
-    <h1>Available listings</h1>
+    <h1>Browse Listings</h1>
     <p>Filter by name, category, location, price, and availability.</p>
   </div>
   <span class="result-count">Showing {{ products|length }} item{{ '' if products|length == 1 else 's' }}</span>
 </div>
 
 <form class="search-panel" method="get" action="/products">
+  <div class="search-head"><h2><svg class="i"><use href="#i-search"></use></svg>Find Items to Rent</h2></div>
   <div class="search-grid">
     <label>Search<input name="q" value="{{ q }}" placeholder="e.g. camera, tent, laptop"></label>
-    <label>Category<select name="category"><option value="">All categories</option>{% for item in categories %}<option {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Category<select name="category"><option value="">All Categories</option>{% for item in categories %}<option {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
     <label>Location<input name="location" value="{{ location }}" placeholder="e.g. Hyderabad"></label>
-    <label>Price range<select name="price">
-      <option value="">Any price</option>
+    <label>Price Range (per day)<select name="price">
+      <option value="">Any Price</option>
       <option value="under-500" {% if price == "under-500" %}selected{% endif %}>Under ₹500</option>
       <option value="500-1000" {% if price == "500-1000" %}selected{% endif %}>₹500 – ₹1,000</option>
       <option value="1000-2000" {% if price == "1000-2000" %}selected{% endif %}>₹1,000 – ₹2,000</option>
       <option value="2000-plus" {% if price == "2000-plus" %}selected{% endif %}>₹2,000+</option>
     </select></label>
     <label>Availability<select name="availability">
-      <option value="available" {% if availability != "any" %}selected{% endif %}>Available now</option>
-      <option value="any" {% if availability == "any" %}selected{% endif %}>All listings</option>
+      <option value="available" {% if availability != "any" %}selected{% endif %}>Available Now</option>
+      <option value="any" {% if availability == "any" %}selected{% endif %}>All Listings</option>
     </select></label>
-    <button class="button search-submit">Search</button>
+    <button class="button search-submit"><svg class="i i-sm"><use href="#i-search"></use></svg>Search</button>
   </div>
 </form>
 

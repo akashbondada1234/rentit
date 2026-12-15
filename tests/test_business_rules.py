@@ -295,12 +295,12 @@ def test_owner_dashboard_shows_incoming_request_actions(env):
     login(env.client, env.owner)
     response = env.client.get("/dashboard")
     assert response.status_code == 200
-    assert "Incoming requests" in response.text
+    assert "Booking Requests" in response.text
     assert "Canon Camera Kit" in response.text
     assert "Renter One" in response.text
     assert "Approve" in response.text
     assert "Reject" in response.text
-    assert "Your listings" in response.text
+    assert "Add New Listing" in response.text
 
 
 def test_product_detail_shows_availability_and_pricing_guidance(env):
@@ -309,7 +309,7 @@ def test_product_detail_shows_availability_and_pricing_guidance(env):
     assert "Available for rent" in response.text
     assert "end date is exclusive" in response.text
     assert "daily rate × rental days" in response.text
-    assert "Booking states" in response.text
+    assert "Booking States" in response.text
     assert "Handed over" in response.text
 
 
@@ -319,8 +319,8 @@ def test_owner_dashboard_has_workspace_sidebar_and_stats(env):
     assert response.status_code == 200
     assert "Workspace" in response.text
     assert 'href="/owner/products"' in response.text
-    assert "Add new listing" in response.text
-    for label in ("Active listings", "Booking requests", "Ongoing rentals", "Completed rentals"):
+    assert "Add New Listing" in response.text
+    for label in ("Active Listings", "Booking Requests", "Ongoing Rentals", "Completed Rentals"):
         assert label in response.text
 
 
@@ -386,7 +386,7 @@ def test_renter_sees_their_bookings_for_item(env):
     login(env.client, env.renter)
     response = env.client.get(f"/products/{env.product.id}")
     assert response.status_code == 200
-    assert "Your bookings for this item" in response.text
+    assert "Your Bookings for this Item" in response.text
     assert "status-approved" in response.text
 
 

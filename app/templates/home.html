@@ -2,51 +2,42 @@
 {% block content %}
 <section class="hero">
   <div class="hero-copy">
-    <p class="eyebrow">Peer-to-peer rental marketplace</p>
-    <h1>Rent what you need,<br><em>list what you own.</em></h1>
-    <p class="hero-lede">Everyday items, gear, and equipment from people nearby — request your dates, get owner approval, and track every handover.</p>
+    <h1>Rent What You Need,<em>List What You Own</em></h1>
+    <p class="hero-lede">A peer-to-peer rental marketplace for everyday items, gear, and equipment — request your dates, get owner approval, and track every handover.</p>
     <div class="hero-actions">
-      <a class="button" href="/register/owner">+ List an item</a>
-      <a class="button button-ghost" href="/products">Browse listings</a>
+      <a class="button" href="/register/owner"><svg class="i i-sm"><use href="#i-plus"></use></svg>List an Item</a>
+      <a class="button button-outline" href="/products"><svg class="i i-sm"><use href="#i-grid"></use></svg>Browse Listings</a>
     </div>
-    <dl class="hero-stats">
-      <div><dt>{{ products|length }}</dt><dd>Live listings</dd></div>
-      <div><dt>3</dt><dd>Role accounts</dd></div>
-      <div><dt>0</dt><dd>Payment steps</dd></div>
-    </dl>
   </div>
   <div class="hero-art">
     <img class="hero-photo" src="/static/catalog/lifestyle-1.jpg" alt="Friends sharing an outdoor rental experience">
-    <img class="hero-float hero-float-a" src="/static/catalog/photos/camera.jpg" alt="Camera for rent">
-    <img class="hero-float hero-float-b" src="/static/catalog/photos/speaker.jpg" alt="Portable speaker for rent">
+    <img class="hero-float hero-float-a" src="/static/catalog/photos/espresso.jpg" alt="Espresso machine for rent">
+    <img class="hero-float hero-float-b" src="/static/catalog/photos/chair.jpg" alt="Office chair for rent">
     <span class="photo-badge">Rentals near you</span>
   </div>
 </section>
 
 <form class="search-panel" method="get" action="/products">
-  <div class="search-head">
-    <h2>Find items to rent</h2>
-    <p>Search by name, category, location, price, and availability.</p>
-  </div>
+  <div class="search-head"><h2><svg class="i"><use href="#i-search"></use></svg>Find Items to Rent</h2></div>
   <div class="search-grid">
     <label>Search<input name="q" placeholder="e.g. camera, tent, laptop"></label>
-    <label>Category<select name="category"><option value="">All categories</option>{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
+    <label>Category<select name="category"><option value="">All Categories</option>{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
     <label>Location<input name="location" placeholder="e.g. Hyderabad"></label>
-    <label>Price range<select name="price">
-      <option value="">Any price</option>
+    <label>Price Range (per day)<select name="price">
+      <option value="">Any Price</option>
       <option value="under-500">Under ₹500</option>
       <option value="500-1000">₹500 – ₹1,000</option>
       <option value="1000-2000">₹1,000 – ₹2,000</option>
       <option value="2000-plus">₹2,000+</option>
     </select></label>
     <label>Availability<select name="availability">
-      <option value="available">Available now</option>
-      <option value="any">All listings</option>
+      <option value="available">Available Now</option>
+      <option value="any">All Listings</option>
     </select></label>
-    <button class="button search-submit">Search</button>
+    <button class="button search-submit"><svg class="i i-sm"><use href="#i-search"></use></svg>Search</button>
   </div>
 </form>
 
-<div class="section-heading"><h2>Available listings</h2><a class="text-link" href="/products">Showing {{ products|length }} items →</a></div>
+<div class="section-heading"><h2>Available Listings</h2><a class="text-link" href="/products">Showing {{ products|length }} items →</a></div>
 <div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p class="empty">No listings yet. Check back soon.</p>{% endfor %}</div>
 {% endblock %}
