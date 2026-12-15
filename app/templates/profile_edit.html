@@ -1,2 +1,16 @@
 {% extends "base.html" %}{% block title %}Edit profile — RentIt{% endblock %}
-{% block content %}<div class="form-card"><h1>Edit profile</h1><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Full name<input required name="full_name" value="{{ form_values.get('full_name', user.full_name) }}"></label><label>Phone<input name="phone" value="{{ form_values.get('phone', profile.phone if profile else '') }}"></label><label>Location<input name="location" value="{{ form_values.get('location', profile.location if profile else '') }}"></label>{% if user.role == "owner" %}<label>Bio<textarea name="bio">{{ form_values.get('bio', profile.bio if profile else '') }}</textarea></label>{% endif %}<button class="button">Save</button></form></div>{% endblock %}
+{% block content %}
+<a class="back-link" href="/profile">← Back to profile</a>
+<div class="form-card">
+  <p class="eyebrow">Account settings</p>
+  <h1>Edit profile</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Full name<input required name="full_name" value="{{ form_values.get('full_name', user.full_name) }}"></label>
+    <label>Phone<input name="phone" value="{{ form_values.get('phone', profile.phone if profile else '') }}"></label>
+    <label>Location<input name="location" value="{{ form_values.get('location', profile.location if profile else '') }}"></label>
+    {% if user.role == "owner" %}<label>Bio<textarea name="bio">{{ form_values.get('bio', profile.bio if profile else '') }}</textarea></label>{% endif %}
+    <button class="button">Save changes</button>
+  </form>
+</div>
+{% endblock %}

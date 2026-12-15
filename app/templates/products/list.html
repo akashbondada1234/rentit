@@ -1,5 +1,33 @@
-{% extends "base.html" %}{% block title %}Browse products — RentIt{% endblock %}
-{% block content %}<section class="collection-banner"><div><p class="eyebrow">The collection</p><h1>Find your next<br><em>favourite thing.</em></h1></div></section><div class="section-heading"><div><p class="eyebrow">Browse locally</p><h2>Available products</h2></div></div><form class="filters" method="get">
-<input name="q" value="{{ q }}" placeholder="Search by name"><select name="category"><option value="">All categories</option>{% for item in categories %}<option {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
-<input name="location" value="{{ location }}" placeholder="Location"><button class="button">Search</button></form>
-<div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p>No matching products found.</p>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}{% block title %}Browse listings — RentIt{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">The collection</p>
+    <h1>Available listings</h1>
+    <p>Filter by name, category, location, price, and availability.</p>
+  </div>
+  <span class="result-count">Showing {{ products|length }} item{{ '' if products|length == 1 else 's' }}</span>
+</div>
+
+<form class="search-panel" method="get" action="/products">
+  <div class="search-grid">
+    <label>Search<input name="q" value="{{ q }}" placeholder="e.g. camera, tent, laptop"></label>
+    <label>Category<select name="category"><option value="">All categories</option>{% for item in categories %}<option {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Location<input name="location" value="{{ location }}" placeholder="e.g. Hyderabad"></label>
+    <label>Price range<select name="price">
+      <option value="">Any price</option>
+      <option value="under-500" {% if price == "under-500" %}selected{% endif %}>Under ₹500</option>
+      <option value="500-1000" {% if price == "500-1000" %}selected{% endif %}>₹500 – ₹1,000</option>
+      <option value="1000-2000" {% if price == "1000-2000" %}selected{% endif %}>₹1,000 – ₹2,000</option>
+      <option value="2000-plus" {% if price == "2000-plus" %}selected{% endif %}>₹2,000+</option>
+    </select></label>
+    <label>Availability<select name="availability">
+      <option value="available" {% if availability != "any" %}selected{% endif %}>Available now</option>
+      <option value="any" {% if availability == "any" %}selected{% endif %}>All listings</option>
+    </select></label>
+    <button class="button search-submit">Search</button>
+  </div>
+</form>
+
+<div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p class="empty">No matching listings found. Try a different filter.</p>{% endfor %}</div>
+{% endblock %}

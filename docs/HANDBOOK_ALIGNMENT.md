@@ -20,7 +20,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 | 12 Security | Hashing, sessions/cookies, CSRF, ownership, validation, safe SQL, safe uploads, no leaked hashes | Argon2id, signed session cookies, CSRF on every POST, generated upload names, SQLAlchemy expressions |
 | 13 Folder structure | Suggested organization | Simplified structure noted under deviations |
 | 14 Roadmap | Eight phases completed | `DEVELOPMENT_PLAN.md` |
-| 15 Testing | Authentication, listings, booking logic, security checks | 28 automated tests; invalid paths from the DOCX plus handbook checklist |
+| 15 Testing | Authentication, listings, booking logic, security checks | 32 automated tests; invalid paths from the DOCX plus handbook checklist |
 | 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css`; required fields labelled; server-side flash messages; submitted values preserved after validation errors |
 | 17 Evaluation | Auth 15, listings 15, discovery 10, bookings 25, availability 15, lifecycle 10, quality 10 | All weighted areas implemented; see `docs/ACCEPTANCE_MATRIX.md` |
 | 18 Submission | Source, models, migrations, env example, requirements, README, role flows/credentials, screenshots, ERD/architecture/user-flow, overlap and authorization test evidence, lifecycle demo | All present; see final checklist below |
@@ -59,13 +59,13 @@ The handbook states that route names are planning examples. The implemented name
 | `/owner/bookings/{id}/return` | `/bookings/{booking_id}/returned` |
 | `/admin`, `/admin/users`, `/admin/listings` | `/admin` (users, listings, and reports on one dashboard) |
 
-## Deliberate deviations permitted by the handbook
+## Deliberate deviations and design notes
 
 1. **Entity and field names:** `Product` with `daily_price`, `rental_days`, and `created_at` is used instead of `Listing` with `rental_rate`, `rental_duration`, and `requested_at`. The handbook explicitly allows naming adjustments.
 2. **`BookingEvent`:** omitted because the handbook marks it as optional; `Booking.status` plus timestamps cover the required lifecycle.
 3. **Profile fields:** `OwnerProfile` / `RenterProfile` store phone, location, and owner bio. Optional profile images are not implemented; the handbook only suggests them.
 4. **Folder structure:** route handlers and reusable helpers live in `app/main.py`, and all models live in `app/models.py`, matching the DOCX instruction that models be defined in `models.py`. The handbook's `routers/` and `services/` split is a suggestion, not a requirement.
-5. **Visual palette:** the handbook suggests navy/terracotta; the implemented design uses deep green, lime, and warm neutral surfaces to meet the user's premium-UI direction while keeping one consistent visual language, clear status labels, and accessible contrast.
+5. **Visual system:** the interface follows the handbook mockups — navy navigation and owner sidebar, terracotta actions and prices, teal accents, cream surfaces, a five-column listing grid, a boxed five-field discovery panel, tinted dashboard stat cards, and a two-column booking-request page.
 
 ## Final-submission checklist
 
@@ -86,4 +86,4 @@ Verification command:
 python -m pytest -q
 ```
 
-Expected result: **28 passed**.
+Expected result: **32 passed**.

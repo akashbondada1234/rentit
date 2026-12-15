@@ -1,4 +1,48 @@
 {% extends "base.html" %}{% block title %}Bookings — RentIt{% endblock %}
-{% block content %}<section class="page-intro booking-intro"><div><p class="eyebrow">Your rental timeline</p><h1>Bookings</h1><p>Every request, approval, handover, and return in one place.</p></div><img src="/static/catalog/photos/speaker.jpg" alt="Portable speaker"></section><div class="table-wrap"><table><thead><tr><th>Product</th><th>Dates</th><th>Renter</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-{% for booking in bookings %}<tr><td>{{ booking.product.name }}</td><td>{{ booking.start_date }} → {{ booking.end_date }}</td><td>{{ booking.renter.full_name if booking.renter else "You" }}</td><td>₹{{ "%.2f"|format(booking.total_price|float) }}</td><td><span class="status">{{ booking.status|replace('_', ' ')|title }}</span></td><td>
-{% if request.session.get('role') == 'owner' and booking.status == 'pending' %}<form class="inline" method="post" action="/bookings/{{ booking.id }}/decision"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="decision" value="approved">Approve</button><button name="decision" value="rejected">Reject</button></form>{% elif request.session.get('role') == 'owner' and booking.status == 'approved' %}<form method="post" action="/bookings/{{ booking.id }}/handover"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Handover</button></form>{% elif request.session.get('role') == 'owner' and booking.status == 'handed_over' %}<form method="post" action="/bookings/{{ booking.id }}/returned"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Mark returned</button></form>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="6">No bookings found.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your rental timeline</p>
+    <h1>My bookings</h1>
+    <p>Every request, approval, handover, and return in one place.</p>
+  </div>
+  <a class="button button-ghost" href="/products">Browse listings</a>
+</div>
+
+<nav class="tabs" aria-label="Booking status filters">
+  <a class="tab{{ ' active' if not status }}" href="/bookings">All <span>{{ counts.values()|sum }}</span></a>
+  {% for key, label in status_tabs %}<a class="tab{{ ' active' if status == key }}" href="/bookings?status={{ key }}">{{ label }} <span>{{ counts.get(key, 0) }}</span></a>{% endfor %}
+</nav>
+
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Product</th>{% if request.session.get('role') == 'owner' %}<th>Renter</th>{% endif %}<th>Start date</th><th>End date</th><th>Duration</th><th>Total</th><th>Status</th>{% if request.session.get('role') == 'owner' %}<th>Actions</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for booking in bookings %}
+    <tr>
+      <td data-label="Product"><div class="table-product">{% if booking.product.image_path %}<img src="{{ '/static/' if booking.product.image_path.startswith('catalog/') else '/uploads/' }}{{ booking.product.image_path }}" alt="">{% endif %}<span>{{ booking.product.name }}</span></div></td>
+      {% if request.session.get('role') == 'owner' %}<td data-label="Renter"><span class="renter-name">{{ booking.renter.full_name if booking.renter else "Renter" }}</span></td>{% endif %}
+      <td data-label="Start date">{{ booking.start_date }}</td>
+      <td data-label="End date">{{ booking.end_date }}</td>
+      <td data-label="Duration">{{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }}</td>
+      <td data-label="Total"><span class="amount">₹{{ "{:,.0f}".format(booking.total_price|float) }}</span></td>
+      <td data-label="Status"><span class="status status-{{ booking.status }}">{{ booking.status|replace('_', ' ')|title }}</span></td>
+      {% if request.session.get('role') == 'owner' %}
+      <td data-label="Actions">
+      {% if booking.status == 'pending' %}
+        <form class="inline" method="post" action="/bookings/{{ booking.id }}/decision"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small approve" name="decision" value="approved">Approve</button><button class="button-small reject" name="decision" value="rejected">Reject</button></form>
+      {% elif booking.status == 'approved' %}
+        <form class="inline" method="post" action="/bookings/{{ booking.id }}/handover"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small approve">Handover</button></form>
+      {% elif booking.status == 'handed_over' %}
+        <form class="inline" method="post" action="/bookings/{{ booking.id }}/returned"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small approve">Mark returned</button></form>
+      {% else %}
+        <span class="muted">—</span>
+      {% endif %}
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="{{ 8 if request.session.get('role') == 'owner' else 6 }}">No bookings in this view yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

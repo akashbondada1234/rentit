@@ -1,42 +1,108 @@
 {% extends "base.html" %}{% block title %}{{ product.name }} — RentIt{% endblock %}
 {% block content %}
-<div class="detail">
-  <div>
-    {% if product.image_path %}<img class="detail-image" src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}">{% endif %}
-  </div>
+<a class="back-link" href="/products">← Back to listings</a>
+<div class="page-head">
   <div>
     <p class="eyebrow">{{ product.category }} · {{ product.pickup_location }}</p>
-    <h1>{{ product.name }}</h1>
-    <p>{{ product.description }}</p>
-    <p>Condition: <strong>{{ product.condition }}</strong></p>
-    <p>Owner: <strong>{{ product.owner.full_name }}</strong></p>
-    <h2>₹{{ "%.2f"|format(product.daily_price|float) }} per {{ product.rate_unit }}</h2>
-    <p><span class="status">{{ "Available for rent" if product.is_available else "Currently unavailable" }}</span></p>
-    <p class="muted">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days.</p>
+    <h1>{{ "Request a booking" if request.session.get('role') == 'renter' else product.name }}</h1>
+    <p>{{ "Select your rental dates and submit a booking request to the owner." if request.session.get('role') == 'renter' else "Everything you need to know before requesting this item." }}</p>
+  </div>
+</div>
+
+<div class="booking-layout">
+  <div class="booking-main">
+    <section class="product-summary">
+      {% if product.image_path %}<img class="summary-image" src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}">{% endif %}
+      <div class="summary-info">
+        <h2>{{ product.name }}</h2>
+        <p>{{ product.description }}</p>
+        <ul class="meta-list">
+          <li><span class="meta-icon">◈</span>Category <strong>{{ product.category }}</strong></li>
+          <li><span class="meta-icon">◉</span>Location <strong>{{ product.pickup_location }}</strong></li>
+          <li><span class="meta-icon">◎</span>Owner <strong>{{ product.owner.full_name }}</strong></li>
+          <li><span class="meta-icon">✦</span>Condition <strong>{{ product.condition }}</strong></li>
+        </ul>
+      </div>
+      <div class="rate-box">
+        <span>Rental rate</span>
+        <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} / {{ product.rate_unit }}</strong>
+        <span class="availability{{ '' if product.is_available else ' paused' }}">{{ "Available for rent" if product.is_available else "Currently unavailable" }}</span>
+      </div>
+      <p class="pricing-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days.</p>
+    </section>
 
     {% if request.session.get('user_id') and request.session.get('role') == 'renter' %}
       {% if product.is_available %}
-      <form class="form-card" method="post" action="/products/{{ product.id }}/book">
-        <input type="hidden" name="csrf" value="{{ csrf }}">
-        <label>Start date<input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
-        <label>End date<input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
-        <p class="muted">Duration and total price are confirmed after the server validates your dates.</p>
-        <button class="button">Request booking</button>
-      </form>
+      <section class="form-card booking-form-card">
+        <h2>Booking details</h2>
+        <form method="post" action="/products/{{ product.id }}/book">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="date-grid">
+            <label>Start date *<input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
+            <label>End date *<input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
+          </div>
+          <div class="estimate-band">
+            <div><span>Duration</span><strong>Counted in days</strong></div>
+            <div><span>Estimated total</span><strong>Rate × days</strong><p class="muted">The total is confirmed after the server validates your dates and checks for overlaps.</p></div>
+          </div>
+          <button class="button button-block">Submit booking request</button>
+        </form>
+      </section>
       {% else %}
-      <p>This listing is paused by the owner. Please explore other products.</p>
+      <section class="info-card">
+        <h2>Listing paused</h2>
+        <p class="muted">This listing is paused by the owner. Please explore other products while it is unavailable.</p>
+        <a class="button" href="/products">Browse listings</a>
+      </section>
       {% endif %}
     {% else %}
-    <p><a href="/login">Log in as a renter</a> to request this product.</p>
+    <section class="info-card">
+      <h2>{{ "This is your listing" if request.session.get('role') == 'owner' else "Want to rent this item?" }}</h2>
+      <p class="muted">{{ "Manage availability, pricing, and requests from your owner workspace." if request.session.get('role') == 'owner' else "Log in as a renter to request this product for your dates." }}</p>
+      {% if request.session.get('role') == 'owner' %}
+      <a class="button" href="/owner/products/{{ product.id }}/edit">Edit listing</a>
+      {% else %}
+      <a class="button" href="/login">Log in as a renter</a>
+      {% endif %}
+    </section>
     {% endif %}
 
     {% if request.session.get('user_id') %}
-    <form method="post" action="/products/{{ product.id }}/report">
+    <form class="report-form" method="post" action="/products/{{ product.id }}/report">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <label>Report this listing<input required name="reason" placeholder="Reason"></label>
-      <button>Report</button>
+      <label>Report this listing<input required name="reason" placeholder="Tell us what looks wrong"></label>
+      <button class="button-small reject">Report</button>
     </form>
     {% endif %}
   </div>
+
+  <aside class="booking-side">
+    <section class="info-card">
+      <h2>Booking states</h2>
+      <p class="muted">A booking goes through the following states, and each step is confirmed by the owner.</p>
+      <ol class="states-flow">
+        <li>Pending</li><li>Approved</li><li>Handed over</li><li>Returned</li>
+      </ol>
+      <p class="muted">A request can be rejected before handover. Handover is only possible after approval, and a return is only recorded after handover.</p>
+    </section>
+
+    {% if my_bookings %}
+    <section class="info-card">
+      <h2>Your bookings for this item</h2>
+      <ul class="history-list">
+        {% for booking in my_bookings %}
+        <li>
+          <div class="history-date">
+            <strong>{{ booking.start_date }} → {{ booking.end_date }}</strong>
+            <span>({{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }}) · Total ₹{{ "{:,.0f}".format(booking.total_price|float) }}</span>
+          </div>
+          <span class="status status-{{ booking.status }}">{{ booking.status|replace('_', ' ')|title }}</span>
+          <a class="button-small" href="/bookings?status={{ booking.status }}">View</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
 </div>
 {% endblock %}

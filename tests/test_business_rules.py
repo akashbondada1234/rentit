@@ -309,6 +309,85 @@ def test_product_detail_shows_availability_and_pricing_guidance(env):
     assert "Available for rent" in response.text
     assert "end date is exclusive" in response.text
     assert "daily rate × rental days" in response.text
+    assert "Booking states" in response.text
+    assert "Handed over" in response.text
+
+
+def test_owner_dashboard_has_workspace_sidebar_and_stats(env):
+    login(env.client, env.owner)
+    response = env.client.get("/dashboard")
+    assert response.status_code == 200
+    assert "Workspace" in response.text
+    assert 'href="/owner/products"' in response.text
+    assert "Add new listing" in response.text
+    for label in ("Active listings", "Booking requests", "Ongoing rentals", "Completed rentals"):
+        assert label in response.text
+
+
+def test_price_and_availability_discovery_filters(env):
+    db = env.Session()
+    try:
+        db.add(Product(
+            owner_id=env.owner.id, name="Premium Drone Rig", category="Photography",
+            description="Expensive kit", daily_price=Decimal("4000"),
+            pickup_location="Goa", condition="Like new", image_path="catalog/photos/drone.jpg",
+        ))
+        db.add(Product(
+            owner_id=env.owner.id, name="Paused Projector", category="Events",
+            description="Temporarily paused", daily_price=Decimal("300"),
+            pickup_location="Goa", condition="Good", image_path="catalog/photos/projector.jpg",
+            is_available=False,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    budget = env.client.get("/products?price=under-500")
+    assert "Canon Camera Kit" in budget.text
+    assert "Premium Drone Rig" not in budget.text
+
+    premium = env.client.get("/products?price=2000-plus")
+    assert "Premium Drone Rig" in premium.text
+    assert "Canon Camera Kit" not in premium.text
+
+    assert "Paused Projector" not in env.client.get("/products").text
+    with_paused = env.client.get("/products?availability=any")
+    assert "Paused Projector" in with_paused.text
+    assert "Paused" in with_paused.text
+
+
+def test_booking_status_tabs_filter_bookings(env):
+    pending = make_booking(env.Session, env.product, env.renter, *dates(), status="pending")
+    done = make_booking(env.Session, env.product, env.renter,
+                        date.today() - timedelta(days=10), date.today() - timedelta(days=8),
+                        status="returned")
+    login(env.client, env.owner)
+
+    everything = env.client.get("/bookings")
+    assert everything.status_code == 200
+    assert "All" in everything.text
+    assert 'href="/bookings?status=returned"' in everything.text
+    assert everything.text.count("<tr>") >= 2
+
+    only_returned = env.client.get("/bookings?status=returned")
+    assert "Mark returned" not in only_returned.text
+    assert "status-returned" in only_returned.text
+    assert "status-pending" not in only_returned.text
+    assert "Canon Camera Kit" in only_returned.text
+
+    only_pending = env.client.get("/bookings?status=pending")
+    assert "Approve" in only_pending.text
+    assert "status-pending" in only_pending.text
+    assert "status-returned" not in only_pending.text
+
+
+def test_renter_sees_their_bookings_for_item(env):
+    make_booking(env.Session, env.product, env.renter, *dates(), status="approved")
+    login(env.client, env.renter)
+    response = env.client.get(f"/products/{env.product.id}")
+    assert response.status_code == 200
+    assert "Your bookings for this item" in response.text
+    assert "status-approved" in response.text
 
 
 def test_validation_errors_preserve_submitted_values(env):

@@ -3,31 +3,38 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}RentIt{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=5">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=10">
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="/"><span>R</span>entIt</a>
-  <nav>
-    <a href="/products">Browse</a>
+  <a class="brand" href="/">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 2.4 10.1V21h6.8v-6.2h5.6V21h6.8V10.1Z" fill="currentColor"/></svg>
+    <span class="brand-name">Rent<em>It</em></span>
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a class="nav-link{{ ' active' if request.url.path == '/' }}" href="/">Home</a>
+    <a class="nav-link{{ ' active' if request.url.path.startswith('/products') }}" href="/products">Browse listings</a>
     {% if current_user %}
-      <a href="/dashboard">Dashboard</a>
-      <a href="/bookings">Bookings</a>
-      <a href="/profile">Profile</a>
-    {% endif %}
-    {% if request.session.get('user_id') %}
-      {% if request.session.get('role') == 'owner' %}<a href="/owner/products">My products</a>{% endif %}
-      {% if request.session.get('role') == 'admin' %}<a href="/admin">Admin</a>{% endif %}
-      <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Logout</button></form>
-    {% else %}
-      <a href="/login">Login</a><a class="button" href="/register/owner">Join</a>
+      <a class="nav-link{{ ' active' if request.url.path == '/dashboard' }}" href="/dashboard">Dashboard</a>
+      <a class="nav-link{{ ' active' if request.url.path.startswith('/bookings') }}" href="/bookings">My bookings</a>
+      {% if request.session.get('role') == 'owner' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/owner/products') }}" href="/owner/products">My listings</a>{% endif %}
+      {% if request.session.get('role') == 'admin' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/admin') }}" href="/admin">Admin</a>{% endif %}
     {% endif %}
   </nav>
+  <div class="nav-user">
+    {% if current_user %}
+      <a class="user-chip" href="/profile"><span class="avatar">{{ current_user.full_name[:1]|upper }}</span><span>{{ current_user.full_name.split(' ')[0] }}</span></a>
+      <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link-button">Log out</button></form>
+    {% else %}
+      <a class="nav-link" href="/login">Login</a>
+      <a class="button button-sm" href="/register/owner">Join</a>
+    {% endif %}
+  </div>
 </header>
 <main class="container">
   {% if flash %}<div class="notice">{{ flash }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer>RentIt · Secure server-rendered rental marketplace</footer>
+<footer>RentIt · Peer-to-peer rental marketplace · Server-rendered with FastAPI and Jinja2</footer>
 </body>
 </html>

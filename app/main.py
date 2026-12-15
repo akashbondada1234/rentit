@@ -38,8 +38,19 @@ def startup():
         db.close()
 
 
+def session_identity(request: Request):
+    uid = request.session.get("user_id")
+    if not uid:
+        return None
+    return {
+        "id": uid,
+        "full_name": request.session.get("full_name", "Member"),
+        "role": request.session.get("role", ""),
+    }
+
+
 def context(request: Request, **values):
-    values.update({"request": request, "current_user": current_user(request),
+    values.update({"request": request, "current_user": session_identity(request),
                    "csrf": csrf_token(request),
                    "form_values": request.session.pop("form_values", {})})
     return values
@@ -131,21 +142,34 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         return redirect("/login")
     if user.role == "owner":
         products = db.scalars(select(Product).where(Product.owner_id == user.id).order_by(Product.id.desc())).all()
-        incoming = db.scalars(
+        all_bookings = db.scalars(
             select(Booking).join(Product)
-            .where(Product.owner_id == user.id, Booking.status == "pending")
+            .where(Product.owner_id == user.id)
             .options(joinedload(Booking.product), joinedload(Booking.renter))
             .order_by(Booking.id.desc())
         ).all()
-        active_rentals = db.scalars(
-            select(Booking).join(Product)
-            .where(Product.owner_id == user.id, Booking.status.in_({"approved", "handed_over"}))
-        ).all()
-        return render(request, "owner/dashboard.html", products=products, incoming=incoming,
-                      pending_count=len(incoming), active_count=len(active_rentals), dashboard_user=user)
+        counts: dict[str, int] = {}
+        for booking in all_bookings:
+            counts[booking.status] = counts.get(booking.status, 0) + 1
+        status = request.query_params.get("status", "")
+        if status not in dict(OWNER_BOOKING_TABS):
+            status = ""
+        visible = [booking for booking in all_bookings if not status or booking.status == status]
+        return render(request, "owner/dashboard.html", products=products, bookings=visible,
+                      incoming=[booking for booking in all_bookings if booking.status == "pending"],
+                      pending_count=counts.get("pending", 0),
+                      active_count=counts.get("approved", 0) + counts.get("handed_over", 0),
+                      completed_count=counts.get("returned", 0), total_bookings=len(all_bookings),
+                      booking_tabs=OWNER_BOOKING_TABS, booking_counts=counts, status=status,
+                      dashboard_user=user)
     if user.role == "renter":
-        rows = db.scalars(select(Booking).where(Booking.renter_id == user.id).options(joinedload(Booking.product)).order_by(Booking.id.desc()).limit(6)).all()
-        return render(request, "renter/dashboard.html", bookings=rows)
+        rows = db.scalars(select(Booking).where(Booking.renter_id == user.id).options(joinedload(Booking.product)).order_by(Booking.id.desc())).all()
+        pending = sum(1 for row in rows if row.status == "pending")
+        active = sum(1 for row in rows if row.status in {"approved", "handed_over"})
+        completed = sum(1 for row in rows if row.status == "returned")
+        return render(request, "renter/dashboard.html", bookings=rows[:6],
+                      total_count=len(rows), pending_count=pending,
+                      active_count=active, completed_count=completed)
     return redirect("/admin")
 
 
@@ -191,6 +215,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...),
     request.session.clear()
     request.session["user_id"] = user.id
     request.session["role"] = user.role
+    request.session["full_name"] = user.full_name
     return redirect("/")
 
 
@@ -352,20 +377,53 @@ def deactivate_product(request: Request, product_id: int, csrf: str = Form(""),
     return redirect("/owner/products")
 
 
+PRICE_RANGES = {
+    "under-500": (None, Decimal("500")),
+    "500-1000": (Decimal("500"), Decimal("1000")),
+    "1000-2000": (Decimal("1000"), Decimal("2000")),
+    "2000-plus": (Decimal("2000"), None),
+}
+BOOKING_STATUS_TABS = [
+    ("pending", "Pending"),
+    ("approved", "Approved"),
+    ("handed_over", "Handed over"),
+    ("returned", "Returned"),
+    ("rejected", "Rejected"),
+]
+OWNER_BOOKING_TABS = [
+    ("", "All bookings"),
+    ("pending", "Pending"),
+    ("approved", "Approved"),
+    ("handed_over", "Ongoing"),
+    ("returned", "Completed"),
+    ("rejected", "Rejected"),
+]
+
+
 @app.get("/products", response_class=HTMLResponse)
 def products(request: Request, q: str = "", category: str = "", location: str = "",
+             price: str = "", availability: str = "available",
              db: Session = Depends(get_db)):
-    query = select(Product).options(joinedload(Product.owner)).where(Product.is_active, Product.is_available)
+    query = select(Product).options(joinedload(Product.owner)).where(Product.is_active)
+    if availability != "any":
+        query = query.where(Product.is_available)
     if q:
         query = query.where(Product.name.ilike(f"%{q.strip()}%"))
     if category:
         query = query.where(Product.category == category.strip())
     if location:
         query = query.where(Product.pickup_location.ilike(f"%{location.strip()}%"))
+    if price in PRICE_RANGES:
+        low, high = PRICE_RANGES[price]
+        if low is not None:
+            query = query.where(Product.daily_price >= low)
+        if high is not None:
+            query = query.where(Product.daily_price <= high)
     rows = db.scalars(query.order_by(Product.id.desc())).all()
     categories = db.scalars(select(Product.category).distinct().order_by(Product.category)).all()
     return render(request, "products/list.html", products=rows, categories=categories,
-                  q=q, category=category, location=location)
+                  q=q, category=category, location=location, price=price,
+                  availability=availability)
 
 
 @app.get("/products/{product_id}", response_class=HTMLResponse)
@@ -373,7 +431,15 @@ def product_detail(request: Request, product_id: int, db: Session = Depends(get_
     product = db.scalar(select(Product).options(joinedload(Product.owner)).where(Product.id == product_id, Product.is_active))
     if not product:
         return HTMLResponse("Product not found", status_code=404)
-    return render(request, "products/detail.html", product=product, today=date.today())
+    user = user_from_session(request, db)
+    my_bookings = []
+    if user and user.role == "renter":
+        my_bookings = db.scalars(
+            select(Booking).where(Booking.product_id == product.id, Booking.renter_id == user.id)
+            .order_by(Booking.id.desc())
+        ).all()
+    return render(request, "products/detail.html", product=product, today=date.today(),
+                  my_bookings=my_bookings)
 
 
 @app.post("/products/{product_id}/book")
@@ -404,7 +470,7 @@ def book_product(request: Request, product_id: int, start_date: str = Form(...),
 
 
 @app.get("/bookings", response_class=HTMLResponse)
-def bookings(request: Request, db: Session = Depends(get_db)):
+def bookings(request: Request, status: str = "", db: Session = Depends(get_db)):
     user = user_from_session(request, db)
     if not user:
         return redirect("/login")
@@ -412,7 +478,15 @@ def bookings(request: Request, db: Session = Depends(get_db)):
         rows = db.scalars(select(Booking).join(Product).where(Product.owner_id == user.id).options(joinedload(Booking.product), joinedload(Booking.renter)).order_by(Booking.id.desc())).all()
     else:
         rows = db.scalars(select(Booking).where(Booking.renter_id == user.id).options(joinedload(Booking.product)).order_by(Booking.id.desc())).all()
-    return render(request, "bookings.html", bookings=rows)
+    counts: dict[str, int] = {}
+    for row in rows:
+        counts[row.status] = counts.get(row.status, 0) + 1
+    if status in dict(BOOKING_STATUS_TABS):
+        rows = [row for row in rows if row.status == status]
+    else:
+        status = ""
+    return render(request, "bookings.html", bookings=rows, status=status,
+                  status_tabs=BOOKING_STATUS_TABS, counts=counts)
 
 
 def owner_booking(request: Request, db: Session, booking_id: int):
