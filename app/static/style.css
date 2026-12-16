@@ -82,6 +82,37 @@ p{margin:0 0 1rem}
 .icon-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .link-button{background:none;border:0;color:var(--muted);font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
 
+/* Header menus (native details/summary — no JavaScript) --- */
+.brand-menu,.account-menu{flex:0 0 auto}
+.menu{position:relative}
+.menu > summary{list-style:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.menu > summary::-webkit-details-marker{display:none}
+summary.brand{padding:.3rem .55rem .3rem .35rem;border-radius:999px;transition:background .16s}
+summary.brand:hover,.brand-menu[open] > summary.brand{background:var(--surface)}
+summary.user-chip{padding-right:.6rem;border:1px solid transparent}
+summary.user-chip:hover,.account-menu[open] > summary.user-chip{background:var(--surface);border-color:var(--line)}
+.brand-chev{width:.85rem;height:.85rem;color:var(--muted);margin-left:.05rem;transition:transform .18s}
+.menu[open] > summary .brand-chev,.menu[open] > summary .chev{transform:rotate(180deg)}
+.menu-panel{position:absolute;left:0;top:calc(100% + 12px);z-index:70;min-width:282px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:.6rem;box-shadow:0 34px 60px -26px rgba(25,23,19,.42),0 2px 8px rgba(25,23,19,.06)}
+.menu-panel::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.account-menu .menu-panel{left:auto;right:0;min-width:256px}
+.menu-user{display:flex;align-items:center;gap:.7rem;padding:.5rem .55rem .6rem}
+.menu-user .avatar{width:40px;height:40px;font-size:.92rem;background:var(--forest);color:var(--lime)}
+.menu-user strong{display:block;font-size:.9rem;line-height:1.25;font-weight:600;color:var(--ink)}
+.menu-user small{display:block;font-size:.74rem;color:var(--muted);margin-top:.1rem;overflow-wrap:anywhere}
+.menu-user .role-chip{margin-top:.3rem}
+.menu-list{display:flex;flex-direction:column;gap:.1rem}
+.menu-item{display:flex;align-items:center;gap:.7rem;width:100%;padding:.62rem .7rem;border:0;border-radius:12px;background:none;font-size:.88rem;font-weight:500;color:var(--ink-soft);text-align:left;white-space:nowrap;transition:background .14s,color .14s}
+.menu-item .i{width:1.05rem;height:1.05rem;color:var(--moss)}
+.menu-item:hover{background:var(--surface-2);color:var(--ink)}
+.menu-item.active{background:var(--forest);color:var(--paper);font-weight:600}
+.menu-item.active .i{color:var(--lime)}
+.menu-sep{border:0;border-top:1px solid var(--line-soft);margin:.45rem .35rem}
+.menu-logout{color:var(--claret)}
+.menu-logout .i{color:var(--claret)}
+.menu-logout:hover{background:var(--rose);color:var(--claret)}
+.menu-panel form{margin:0}
+
 /* Layout --------------------------------------------------- */
 .container{max-width:1360px;margin:0 auto;padding:2.2rem var(--gutter) 4rem}
 .notice{display:flex;align-items:center;gap:.55rem;background:var(--butter);border:1px solid #e6d79e;color:var(--butter-ink);padding:.8rem 1rem;border-radius:14px;margin:0 0 1.4rem;font-size:.88rem;font-weight:600}
@@ -479,9 +510,11 @@ td[data-label="Actions"]{white-space:nowrap}
   :root{--gutter:1rem;--radius:18px}
   .nav-inner{height:auto;flex-wrap:wrap;gap:.5rem;padding:.75rem var(--gutter)}
   .nav-links{order:3;width:100%;margin:0;flex-wrap:wrap;gap:.1rem}
-  .nav-link{padding:.4rem .6rem;font-size:.8rem}
+  .nav-link{padding:.36rem .5rem;font-size:.76rem}
   .nav-user{margin-left:auto;gap:.4rem}
   .user-name{display:none}
+  .menu-panel{width:min(282px,calc(100vw - 2rem));min-width:0}
+  summary.brand .brand-chev{display:none}
   .container{padding:1.3rem var(--gutter) 2.8rem}
   .hero-panel{padding:1.8rem 1.2rem 1.6rem;border-radius:22px;margin-top:.6rem}
   .hero-panel h1{font-size:2.7rem}

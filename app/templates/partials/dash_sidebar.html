@@ -9,15 +9,17 @@
   </div>
   <p class="side-label">Workspace</p>
   <nav class="side-nav" aria-label="Dashboard navigation">
-    <a class="{{ 'active' if request.url.path == '/dashboard' }}" href="/dashboard"><svg class="i"><use href="#i-home"></use></svg>Overview</a>
+    <a class="{{ 'active' if request.url.path == '/dashboard' }}" href="/dashboard"><svg class="i"><use href="#i-home"></use></svg>Dashboard</a>
     {% if request.session.get('role') == 'owner' %}
-    <a class="{{ 'active' if request.url.path == '/owner/products' }}" href="/owner/products"><svg class="i"><use href="#i-box"></use></svg>My listings</a>
-    <a class="{{ 'active' if request.url.path == '/owner/products/new' }}" href="/owner/products/new"><svg class="i"><use href="#i-plus"></use></svg>Add listing</a>
+    <a class="{{ 'active' if request.url.path == '/owner/products' }}" href="/owner/products"><svg class="i"><use href="#i-box"></use></svg>My Listings</a>
+    <a class="{{ 'active' if request.url.path.startswith('/bookings') }}" href="/bookings"><svg class="i"><use href="#i-calendar"></use></svg>Bookings</a>
+    <a class="{{ 'active' if request.url.path == '/owner/products/new' }}" href="/owner/products/new"><svg class="i"><use href="#i-plus"></use></svg>Add Listing</a>
     {% else %}
-    <a class="{{ 'active' if request.url.path == '/products' }}" href="/products"><svg class="i"><use href="#i-grid"></use></svg>Browse listings</a>
+    <a class="{{ 'active' if request.url.path.startswith('/products') }}" href="/products"><svg class="i"><use href="#i-grid"></use></svg>Browse Listings</a>
+    <a class="{{ 'active' if request.url.path.startswith('/bookings') }}" href="/bookings"><svg class="i"><use href="#i-calendar"></use></svg>Bookings</a>
     {% endif %}
-    <a class="{{ 'active' if request.url.path == '/bookings' }}" href="/bookings"><svg class="i"><use href="#i-calendar"></use></svg>Bookings</a>
-    <a class="{{ 'active' if request.url.path == '/profile' }}" href="/profile"><svg class="i"><use href="#i-user"></use></svg>Profile</a>
+    <a class="{{ 'active' if request.url.path == '/profile' }}" href="/profile"><svg class="i"><use href="#i-user"></use></svg>My Profile</a>
+    <a class="{{ 'active' if request.url.path.startswith('/profile/edit') }}" href="/profile/edit"><svg class="i"><use href="#i-settings"></use></svg>Settings</a>
   </nav>
   <div class="side-foot">
     <a href="/products"><svg class="i"><use href="#i-search"></use></svg>Browse marketplace</a>

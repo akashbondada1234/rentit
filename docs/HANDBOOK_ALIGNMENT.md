@@ -21,7 +21,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 | 13 Folder structure | Suggested organization | Simplified structure noted under deviations |
 | 14 Roadmap | Eight phases completed | `DEVELOPMENT_PLAN.md` |
 | 15 Testing | Authentication, listings, booking logic, security checks | 32 automated tests; invalid paths from the DOCX plus handbook checklist |
-| 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css` with desktop and mobile layouts; required fields labelled; server-side flash messages; submitted values preserved after validation errors |
+| 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css` with desktop and mobile layouts; role-aware header (Home, Browse Listings, My Bookings, My Listings) and a native `<details>` workspace menu on the RentIt logo (Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout); required fields labelled; server-side flash messages; submitted values preserved after validation errors |
 | 17 Evaluation | Auth 15, listings 15, discovery 10, bookings 25, availability 15, lifecycle 10, quality 10 | All weighted areas implemented; see `docs/ACCEPTANCE_MATRIX.md` |
 | 18 Submission | Source, models, migrations, env example, requirements, README, role flows/credentials, screenshots, ERD/architecture/user-flow, overlap and authorization test evidence, lifecycle demo | All present; see final checklist below |
 

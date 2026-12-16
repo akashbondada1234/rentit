@@ -17,6 +17,8 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `renter-bookings.png` | Renter | Full booking history with wrapped status tabs |
 | `booking-form.png` | Renter | Signed-in booking request on the detail page: sticky rail with date fields, estimate band, booking states, and per-item booking history |
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
+| `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
+| `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
 
 ## Mobile (390 px viewport)
 
