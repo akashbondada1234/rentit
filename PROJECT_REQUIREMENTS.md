@@ -319,7 +319,7 @@ All items below are implemented and verified by the automated suite (`python -m 
 - [x] Alembic migrations.
 - [x] Server-side sessions and cookies.
 - [x] Password hashing.
-- [x] No JavaScript, React, AJAX, Fetch, JWT, pagination, or external integrations prohibited by the DOCX.
+- [x] No React, AJAX, Fetch, JWT, pagination, or external integrations prohibited by the DOCX. (Project-owner-approved deviation: one optional deferred `app/static/app.js` adds UI conveniences only; all workflows work without JavaScript — see `docs/HANDBOOK_ALIGNMENT.md`.)
 
 ### Authentication and authorization
 

@@ -24,7 +24,7 @@ Open <http://127.0.0.1:8000>.
 2. Open **Browse** to see the three GET filters and the full catalogue.
 3. Open a product to view its image, description, owner, condition, rate, and availability.
 
-Expected: results are filtered by SQLAlchemy on the server; no JavaScript is used.
+Expected: results are filtered by SQLAlchemy on the server; the optional `app.js` only auto-submits changed `select` filters for convenience, and pressing Search works with JavaScript disabled.
 
 ## 2. Owner creates a listing
 
@@ -82,7 +82,7 @@ Expected: only admins can reach these actions; owner and renter attempts return 
 - Change a product or booking ID in the URL while logged in as another user → `403` or redirect, never data access.
 - Open `/owner/products` as a renter or `/admin` as an owner → redirected to login.
 - Upload a `.txt` file or a file over 5 MB → rejected.
-- Inspect the browser source → no `<script>` tags and no frontend API calls.
+- Inspect the browser source → one deferred optional `app.js` with no inline scripts and no Fetch/AJAX or frontend API calls; disable JavaScript and the full workflow still works.
 
 ## Automated evidence
 
@@ -90,4 +90,4 @@ Expected: only admins can reach these actions; owner and renter attempts return 
 python -m pytest -q
 ```
 
-Expected: **36 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.
+Expected: **37 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, progressive-enhancement hooks, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.

@@ -35,7 +35,7 @@
     <section class="booking-details">
       <h2><svg class="i"><use href="#i-calendar"></use></svg>Booking Details</h2>
       {% if product.is_available %}
-      <form method="post" action="/products/{{ product.id }}/book">
+      <form method="post" action="/products/{{ product.id }}/book" data-book-form data-daily-rate="{{ product.daily_price }}">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <div class="book-dates">
           <label>Start Date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', default_start.isoformat()) }}"></label>
@@ -44,14 +44,15 @@
         <div class="book-band">
           <div>
             <span class="bb-ico"><svg class="i"><use href="#i-calendar"></use></svg></span>
-            <div><small>Duration</small><strong>{{ est_days }} day{{ '' if est_days == 1 else 's' }}</strong></div>
+            <div><small>Duration</small><strong data-est-days>{{ est_days }} day{{ '' if est_days == 1 else 's' }}</strong></div>
           </div>
           <div>
             <span class="bb-ico"><svg class="i"><use href="#i-coins"></use></svg></span>
-            <div><small>Estimated Total</small><strong>₹{{ "{:,.0f}".format(est_total|float) }} <em>(₹{{ "{:,.0f}".format(product.daily_price|float) }} × {{ est_days }} day{{ '' if est_days == 1 else 's' }})</em></strong></div>
+            <div><small>Estimated Total</small><strong><span data-est-total>₹{{ "{:,.0f}".format(est_total|float) }}</span> <em data-est-breakdown>(₹{{ "{:,.0f}".format(product.daily_price|float) }} × {{ est_days }} day{{ '' if est_days == 1 else 's' }})</em></strong></div>
           </div>
         </div>
-        <p class="booking-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days when you submit; if you change the dates, the server confirms the exact duration and total. Overlapping confirmed bookings are blocked.</p>
+        <p class="booking-note est-warning" data-est-warning hidden role="status"></p>
+        <p class="booking-note">Rental days are counted from the start date to the end date (the end date is exclusive). The estimate updates as you pick dates, and the total is calculated on the server as the daily rate × rental days when you submit. Overlapping confirmed bookings are blocked.</p>
         <button class="button book-submit"><svg class="i i-sm"><use href="#i-send"></use></svg>Submit Booking Request</button>
       </form>
       {% else %}

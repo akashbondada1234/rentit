@@ -36,4 +36,4 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `mobile-owner-dashboard.png` | Owner | Horizontal forest workspace bar, two-column stat cards, wrapped tabs, and booking cards with row actions |
 | `mobile-owner-bookings.png` | Owner | Booking ledger on mobile with the horizontal workspace sidebar bar, tabs, and labeled action cards |
 
-All pages are server-rendered HTML/CSS; no client-side JavaScript is used.
+All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close); all pages and workflows work with JavaScript disabled.

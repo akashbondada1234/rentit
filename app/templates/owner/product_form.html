@@ -5,7 +5,7 @@
   <p class="eyebrow">Listing editor</p>
   <h1>{{ "Edit listing" if product else "Add a new listing" }}</h1>
   <p class="muted">Real photos and clear descriptions help renters decide with confidence.</p>
-  <form method="post" enctype="multipart/form-data">
+  <form method="post" enctype="multipart/form-data" data-upload-form data-max-upload="{{ max_upload_bytes }}">
     {% set v = form_values %}
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <div class="form-grid">
@@ -18,6 +18,11 @@
     </div>
     <label>Description<textarea required name="description" placeholder="Describe the item, what is included, and any rental notes.">{{ v.get('description', product.description if product else '') }}</textarea></label>
     <label>Product image {% if product %}<span class="label-note">(optional — leave blank to keep the current photo)</span>{% endif %}<input class="file-input" {% if not product %}required{% endif %} type="file" name="image" accept=".jpg,.jpeg,.png,.webp"><span class="form-hint">JPG, PNG or WebP up to 5 MB. Uploads are stored under a generated filename.</span></label>
+    <div class="upload-preview" data-upload-preview hidden>
+      <img data-upload-image alt="">
+      <div><strong data-upload-name></strong><span data-upload-meta></span></div>
+    </div>
+    <p class="form-hint upload-error" data-upload-error hidden role="alert"></p>
     <button class="button"><svg class="i i-sm"><use href="#i-check"></use></svg>Save listing</button>
   </form>
 </div>

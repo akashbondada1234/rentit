@@ -9,9 +9,10 @@
   <span class="result-count">Showing {{ products|length }} item{{ '' if products|length == 1 else 's' }}</span>
 </div>
 
-<form class="search-panel" method="get" action="/products">
+<form class="search-panel" method="get" action="/products" data-auto-submit>
   <div class="search-head">
     <h2><svg class="i"><use href="#i-search"></use></svg>Find Items to Rent</h2>
+    <span class="filter-hint" data-js-only hidden>Filters apply automatically</span>
   </div>
   <div class="search-grid">
     <label>Search<input name="q" value="{{ q }}" placeholder="e.g. camera, tent, laptop"></label>

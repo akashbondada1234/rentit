@@ -20,4 +20,4 @@ flowchart TB
     Migrations --> Database
 ```
 
-The application intentionally has no frontend JavaScript, JSON API, JWT, WebSockets, payment gateway, or real-time integration. GET forms perform discovery; POST forms perform state changes and redirect after success.
+The application intentionally has no React or other JavaScript framework, Fetch/AJAX, JSON API, JWT, WebSockets, payment gateway, or real-time integration. GET forms perform discovery; POST forms perform state changes and redirect after success. A single optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, upload preview, password show/hide, filter auto-submit, and outside-click/Escape menu closing. Every workflow works with JavaScript disabled.

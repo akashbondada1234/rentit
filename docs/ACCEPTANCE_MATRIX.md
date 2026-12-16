@@ -23,7 +23,7 @@ This matrix maps the DOCX requirements to the implemented application and verifi
 | Role authorization | `require_user()` on owner, renter, and admin routes | `test_non_admin_cannot_moderate`, `test_renter_cannot_make_booking_decision` |
 | Owner cannot rent own product | Renter-only booking route plus owner check | `test_owner_cannot_rent_own_product` |
 | Alembic migrations | `0001_initial.py`, `0002_reference_alignment.py`, `0003_listing_rate_unit.py`, `0004_product_created_at.py`, `0005_model_indexes.py` | `alembic upgrade head` |
-| Server-rendered frontend | Jinja2 inheritance and normal HTML forms, no frontend JavaScript | `app/templates/`, repository scan for `<script>`/`.js` |
+| Server-rendered frontend | Jinja2 inheritance and normal HTML forms; one optional deferred `app/static/app.js` adds UI conveniences only and all workflows work with JavaScript disabled | `app/templates/`, `app/static/app.js`, `test_progressive_enhancement_hooks_are_present_but_optional` |
 | Relational model scope | Six entities: `User`, `OwnerProfile`, `RenterProfile`, `Product`, `Booking`, `Report` | `app/models.py`, `docs/ERD.md` |
 
 ## Verification commands

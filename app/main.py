@@ -290,7 +290,7 @@ def profile_edit(request: Request, full_name: str = Form(...), phone: str = Form
 def new_product_form(request: Request, db: Session = Depends(get_db)):
     if not require_user(request, db, "owner"):
         return redirect("/login")
-    return render(request, "owner/product_form.html", product=None)
+    return render(request, "owner/product_form.html", product=None, max_upload_bytes=MAX_UPLOAD_BYTES)
 
 
 @app.post("/owner/products/new")
@@ -335,7 +335,7 @@ def owned_product(request: Request, db: Session, product_id: int):
 @app.get("/owner/products/{product_id}/edit", response_class=HTMLResponse)
 def edit_product_form(request: Request, product_id: int, db: Session = Depends(get_db)):
     product = owned_product(request, db, product_id)
-    return render(request, "owner/product_form.html", product=product) if product else redirect("/owner/products")
+    return render(request, "owner/product_form.html", product=product, max_upload_bytes=MAX_UPLOAD_BYTES) if product else redirect("/owner/products")
 
 
 @app.post("/owner/products/{product_id}/edit")

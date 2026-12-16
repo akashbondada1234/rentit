@@ -8,7 +8,7 @@ This plan follows the requirements extracted into `PROJECT_REQUIREMENTS.md`. No 
 - Use server-rendered HTML pages and ordinary browser navigation.
 - Use GET forms for discovery and query parameters.
 - Use POST forms for state-changing actions.
-- Do not add JavaScript, React, AJAX, Fetch, JSON API endpoints, JWT, pagination, payments, maps, messaging integrations, WebSockets, or real-time behavior.
+- Do not add a JavaScript framework, React, AJAX, Fetch, JSON API endpoints, JWT, pagination, payments, maps, messaging integrations, WebSockets, or real-time behavior. (An optional progressive-enhancement `app/static/app.js` was added later with project-owner approval; see Strict stack compliance.)
 - Do not add roles, entities, fields, or workflows beyond the approved documentation and clarification decisions.
 
 ## Phase 1 — Documentation analysis
@@ -137,7 +137,7 @@ Build Jinja2 pages using template inheritance and CSS3:
 - Admin dashboard and moderation pages.
 - Shared navigation, form errors, validation messages, and safe error states.
 
-No page will use client-side JavaScript or frontend API calls.
+No page relies on client-side JavaScript or frontend API calls. The only browser script is the optional progressive-enhancement `app/static/app.js`; every workflow works with JavaScript disabled.
 
 ### Frontend verification
 
@@ -277,7 +277,7 @@ The following items are mandatory final deliverables and must be present before 
 
 - [x] 100% server-rendered HTML/CSS through Jinja2.
 - [x] No React.
-- [x] No frontend JavaScript.
+- [x] No frontend JavaScript required — all workflows are server-rendered; one optional deferred `app/static/app.js` adds previews and conveniences only (project-owner-approved deviation from the strict no-JS rule).
 - [x] No Fetch or AJAX.
 - [x] No JSON API endpoints.
 - [x] Server-side sessions and cookies used for authentication.

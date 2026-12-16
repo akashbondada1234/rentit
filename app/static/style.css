@@ -41,6 +41,7 @@
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(1100px 500px at 84% -10%,rgba(217,242,122,.18),transparent 62%),radial-gradient(900px 420px at -8% 2%,rgba(22,53,43,.055),transparent 58%),var(--paper);color:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 ::selection{background:var(--lime);color:var(--ink)}
@@ -185,6 +186,7 @@ summary.user-chip:hover,.account-menu[open] > summary.user-chip{background:var(-
 .search-head h2{display:flex;align-items:center;gap:.55rem;font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
 .search-head h2 .i{width:1.1rem;height:1.1rem;color:var(--moss)}
 .search-head .muted{margin:0}
+.filter-hint{font-size:.7rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-soft);padding:.32rem .65rem;border-radius:999px;white-space:nowrap}
 .search-grid{display:grid;grid-template-columns:1.45fr repeat(4,1fr) auto;gap:.9rem;align-items:end}
 .search-grid label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .search-grid input,.search-grid select{margin-top:.45rem;width:100%;height:48px;padding:0 .9rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:.88rem;font-weight:500;color:var(--ink);appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a746b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;padding-right:2rem}
@@ -277,6 +279,7 @@ summary.user-chip:hover,.account-menu[open] > summary.user-chip{background:var(-
 .estimate-band strong{font-size:1.05rem;color:var(--forest);font-weight:700;line-height:1.2}
 .estimate-band strong small{display:block;font-size:.7rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:.1rem}
 .booking-note{margin:0 0 .95rem;font-size:.74rem;line-height:1.6;color:var(--muted)}
+.booking-note.est-warning{margin:-.3rem 0 .85rem;font-size:.78rem;font-weight:600;color:var(--claret)}
 .availability{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .55rem;border-radius:999px;font-size:.64rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--sage);color:var(--forest);white-space:nowrap}
 .availability::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--moss)}
 .availability.paused{background:var(--rose);color:var(--claret)}
@@ -325,6 +328,15 @@ input[type=file]::file-selector-button{margin-right:.8rem;padding:.5rem .9rem;bo
 input[type=file]::file-selector-button:hover{background:var(--forest-deep)}
 .form-hint{display:block;margin-top:.45rem;font-size:.72rem;font-weight:400;color:var(--muted);line-height:1.5}
 .label-note{font-weight:400;color:var(--muted);font-size:.72rem}
+.upload-preview{display:flex;align-items:center;gap:.9rem;margin-top:.7rem;padding:.65rem;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.upload-preview img{width:84px;height:64px;object-fit:cover;border-radius:10px;background:var(--paper-deep);flex:0 0 auto}
+.upload-preview strong{display:block;font-size:.82rem;color:var(--ink);overflow-wrap:anywhere}
+.upload-preview span{display:block;font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.upload-error{color:var(--claret);font-weight:600}
+.password-field{position:relative;display:block;margin-top:.4rem}
+.password-field input{margin-top:0;padding-right:4.4rem}
+.password-toggle{position:absolute;right:.4rem;bottom:.5rem;height:2rem;padding:0 .7rem;border:0;border-radius:999px;background:var(--sage);color:var(--forest);font-size:.72rem;font-weight:700;letter-spacing:.02em;transition:background .15s,color .15s}
+.password-toggle:hover{background:var(--forest);color:var(--paper)}
 label select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a746b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;padding-right:2rem}
 form > label + label{margin-top:.85rem}
 .form-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:2rem;margin:1.6rem auto;max-width:560px;box-shadow:var(--shadow)}

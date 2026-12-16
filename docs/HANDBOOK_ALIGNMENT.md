@@ -8,7 +8,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 |---|---|---|
 | 01 Overview | Peer-to-peer product rental marketplace with owner approval, handover, and return | Implemented across `app/main.py`, `app/models.py`, and the templates |
 | 02 Problem & solution | Coordinate listings and requests; no payment processing | No payment, deposit, wallet, or refund code exists |
-| 03 Scope & constraints | Only authentication, profiles, listings, uploads, GET filters, bookings, decisions, handover/return, admin | No JS, React, AJAX, Fetch, JSON API, JWT, pagination, chat, delivery, maps, email/SMS, WebSockets, or payments |
+| 03 Scope & constraints | Only authentication, profiles, listings, uploads, GET filters, bookings, decisions, handover/return, admin | No React, AJAX, Fetch, JSON API, JWT, pagination, chat, delivery, maps, email/SMS, WebSockets, or payments. One optional deferred `app/static/app.js` adds UI conveniences only; the full workflow works with JS disabled (see deviation 6) |
 | 04 Roles | Owner, Renter, Admin with role and ownership checks | `User.role`, `require_user()`, `owned_product()`, `owner_booking()`; role tests |
 | 05 Modules | Auth/profile, listing management, discovery, booking, handover/return, admin | All six modules implemented and tested |
 | 06 Workflow | Pending → Approved/Rejected → Handed Over → Returned | Canonical stored statuses `pending`, `approved`, `rejected`, `handed_over`, `returned`; `test_full_booking_workflow` |
@@ -20,7 +20,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 | 12 Security | Hashing, sessions/cookies, CSRF, ownership, validation, safe SQL, safe uploads, no leaked hashes | Argon2id, signed session cookies, CSRF on every POST, generated upload names, SQLAlchemy expressions |
 | 13 Folder structure | Suggested organization | Simplified structure noted under deviations |
 | 14 Roadmap | Eight phases completed | `DEVELOPMENT_PLAN.md` |
-| 15 Testing | Authentication, listings, booking logic, security checks | 36 automated tests; invalid paths from the DOCX plus handbook checklist |
+| 15 Testing | Authentication, listings, booking logic, security checks | 37 automated tests; invalid paths from the DOCX plus handbook checklist |
 | 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css` with desktop and mobile layouts; role-aware header (Home, Browse Listings, My Bookings, My Listings) and a native `<details>` workspace menu on the RentIt logo (Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout); a persistent forest workspace sidebar (Dashboard, My Listings/Browse Listings, Bookings, Add Listing, My Profile, Settings, Logout) shared by every workspace page via `workspace.html`; required fields labelled; server-side flash messages; submitted values preserved after validation errors |
 | 17 Evaluation | Auth 15, listings 15, discovery 10, bookings 25, availability 15, lifecycle 10, quality 10 | All weighted areas implemented; see `docs/ACCEPTANCE_MATRIX.md` |
 | 18 Submission | Source, models, migrations, env example, requirements, README, role flows/credentials, screenshots, ERD/architecture/user-flow, overlap and authorization test evidence, lifecycle demo | All present; see final checklist below |
@@ -66,6 +66,7 @@ The handbook states that route names are planning examples. The implemented name
 3. **Profile fields:** `OwnerProfile` / `RenterProfile` store phone, location, and owner bio. Optional profile images are not implemented; the handbook only suggests them.
 4. **Folder structure:** route handlers and reusable helpers live in `app/main.py`, and all models live in `app/models.py`, matching the DOCX instruction that models be defined in `models.py`. The handbook's `routers/` and `services/` split is a suggestion, not a requirement.
 5. **Visual system:** the interface follows the reference mockups page-for-page: split discovery hero with a photo collage, boxed five-field "Find Items to Rent" search, "Available Listings" five-column card grid with category pill / price line / View Details, dashboard sidebar with stat cards and tabbed bookings, and a dedicated two-column "Request a Booking" page (`/products/{id}/book`) with product summary, Booking Details form, Booking States and per-item history. It uses the "Atelier" design system: warm bone canvas, deep forest navigation, sidebar, hero and footer, lime accents, Instrument Serif display headings with Inter UI (product cards use bold sans-serif titles and dark sans descriptions matching the mockup), editorial product detail, and split bone/forest auth panel. Orange and navy are not used. Desktop and 390 px mobile captures are in `docs/screenshots/`.
+6. **Optional progressive-enhancement JavaScript (approved deviation):** the strict stack rule prohibits frontend JavaScript, and the whole application is server-rendered HTML/CSS with Jinja2. At the project owner's request, one small deferred script (`app/static/app.js`) was added for convenience only: live booking duration/total preview (the server still recalculates on submit), listing image preview and client-side type/size hint, password show/hide, auto-submit for discovery `select` filters, and closing header menus on outside click/Escape. There are no inline scripts, frameworks, Fetch/AJAX calls, or JSON endpoints; every workflow remains fully functional with JavaScript disabled.
 
 ## Final-submission checklist
 
@@ -86,4 +87,4 @@ Verification command:
 python -m pytest -q
 ```
 
-Expected result: **36 passed**.
+Expected result: **37 passed**.

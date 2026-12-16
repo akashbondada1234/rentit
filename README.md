@@ -63,7 +63,7 @@ Open `http://127.0.0.1:8000`.
 - Owner booking decisions, handover, and return
 - Admin user/listing moderation
 
-All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. There is no React, frontend JavaScript, Fetch/AJAX, JWT, or JSON API.
+All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. One small optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, image-upload preview, password show/hide, filter auto-submit, and menu close on outside click/Escape. Every workflow still works with JavaScript disabled. There is no React, Fetch/AJAX, JSON API, or JWT.
 
 ## Demo workflow
 

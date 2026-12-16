@@ -631,3 +631,32 @@ def test_unknown_path_renders_branded_404_page(env):
     assert "Page Not Found" in response.text
     assert "This page slipped away." in response.text
     assert 'href="/products"' in response.text
+
+
+
+def test_progressive_enhancement_hooks_are_present_but_optional(env):
+    home = env.client.get("/")
+    assert 'app.js?v=1" defer' in home.text
+    assert "<script" in home.text
+
+    login_page = env.client.get("/login")
+    assert "data-password-toggle" in login_page.text
+    assert 'type="button"' in login_page.text
+    assert "data-target=\"login-password\"" in login_page.text
+
+    products_page = env.client.get("/products")
+    assert "data-auto-submit" in products_page.text
+    assert "data-js-only hidden" in products_page.text
+
+    login(env.client, env.renter)
+    book_page = env.client.get(f"/products/{env.product.id}/book")
+    assert "data-book-form" in book_page.text
+    assert "data-est-days" in book_page.text
+    assert "data-est-total" in book_page.text
+    assert "data-est-warning" in book_page.text
+
+    login(env.client, env.owner)
+    form_page = env.client.get("/owner/products/new")
+    assert "data-upload-form" in form_page.text
+    assert "data-upload-preview" in form_page.text
+    assert "data-max-upload" in form_page.text
