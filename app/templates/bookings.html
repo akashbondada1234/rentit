@@ -11,8 +11,8 @@
 </div>
 
 <nav class="tabs" aria-label="Booking status filters">
-  <a class="tab{{ ' active' if not status }}" href="/bookings">All Bookings <span>{{ counts.values()|sum }}</span></a>
-  {% for key, label in status_tabs %}<a class="tab{{ ' active' if status == key }}" href="/bookings?status={{ key }}">{{ label }} <span>{{ counts.get(key, 0) }}</span></a>{% endfor %}
+  <a class="tab{{ ' active' if not status }}" href="/bookings">All Bookings <span>({{ counts.values()|sum }})</span></a>
+  {% for key, label in status_tabs %}<a class="tab{{ ' active' if status == key }}" href="/bookings?status={{ key }}">{{ label }} <span>({{ counts.get(key, 0) }})</span></a>{% endfor %}
 </nav>
 
 <div class="table-wrap"><table class="data-table">

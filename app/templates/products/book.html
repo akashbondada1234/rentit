@@ -24,8 +24,10 @@
         </ul>
       </div>
       <div class="summary-rate">
-        <span>Rental Rate</span>
-        <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></strong>
+        <div class="rate-box">
+          <span>Rental Rate</span>
+          <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></strong>
+        </div>
         <span class="availability{{ '' if product.is_available else ' paused' }}">{{ "Available for rent" if product.is_available else "Currently unavailable" }}</span>
       </div>
     </section>
@@ -36,20 +38,20 @@
       <form method="post" action="/products/{{ product.id }}/book">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <div class="book-dates">
-          <label>Start Date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
-          <label>End Date <span>*</span><input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
+          <label>Start Date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', default_start.isoformat()) }}"></label>
+          <label>End Date <span>*</span><input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', default_end.isoformat()) }}"></label>
         </div>
         <div class="book-band">
           <div>
             <span class="bb-ico"><svg class="i"><use href="#i-calendar"></use></svg></span>
-            <div><small>Duration</small><strong>Counted in days</strong></div>
+            <div><small>Duration</small><strong>{{ est_days }} day{{ '' if est_days == 1 else 's' }}</strong></div>
           </div>
           <div>
             <span class="bb-ico"><svg class="i"><use href="#i-coins"></use></svg></span>
-            <div><small>Estimated Total</small><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <em>(daily rate × rental days)</em></strong></div>
+            <div><small>Estimated Total</small><strong>₹{{ "{:,.0f}".format(est_total|float) }} <em>(₹{{ "{:,.0f}".format(product.daily_price|float) }} × {{ est_days }} day{{ '' if est_days == 1 else 's' }})</em></strong></div>
           </div>
         </div>
-        <p class="booking-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days when you submit. Overlapping confirmed bookings are blocked.</p>
+        <p class="booking-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days when you submit; if you change the dates, the server confirms the exact duration and total. Overlapping confirmed bookings are blocked.</p>
         <button class="button book-submit"><svg class="i i-sm"><use href="#i-send"></use></svg>Submit Booking Request</button>
       </form>
       {% else %}
@@ -69,9 +71,9 @@
       <p class="muted">A request can be rejected before handover. Handover is only possible after approval, and a return is only recorded after handover.</p>
     </section>
 
-    {% if my_bookings %}
     <section class="side-card">
       <h2><svg class="i"><use href="#i-layers"></use></svg>Your Bookings for this Item</h2>
+      {% if my_bookings %}
       <ul class="book-history">
         {% for booking in my_bookings %}
         <li>
@@ -85,8 +87,10 @@
         </li>
         {% endfor %}
       </ul>
+      {% else %}
+      <p class="muted">No bookings for this item yet. Once you request dates, your bookings will appear here.</p>
+      {% endif %}
     </section>
-    {% endif %}
   </aside>
 </div>
 {% endblock %}

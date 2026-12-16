@@ -1,5 +1,5 @@
 import secrets
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -463,8 +463,21 @@ def book_page(request: Request, product_id: int, db: Session = Depends(get_db)):
         select(Booking).where(Booking.product_id == product.id, Booking.renter_id == user.id)
         .order_by(Booking.id.desc())
     ).all()
+    saved = request.session.get("form_values") or {}
+    default_start = date.today() + timedelta(days=1)
+    default_end = default_start + timedelta(days=3)
+    try:
+        est_start = date.fromisoformat(saved["start_date"])
+        est_end = date.fromisoformat(saved["end_date"])
+        if est_start < date.today() or est_end <= est_start:
+            raise ValueError
+    except (KeyError, ValueError):
+        est_start, est_end = default_start, default_end
+    est_days = (est_end - est_start).days
+    est_total = product.daily_price * est_days
     return render(request, "products/book.html", product=product, today=date.today(),
-                  my_bookings=my_bookings)
+                  my_bookings=my_bookings, default_start=default_start, default_end=default_end,
+                  est_days=est_days, est_total=est_total)
 
 
 @app.post("/products/{product_id}/book")

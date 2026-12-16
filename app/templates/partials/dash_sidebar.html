@@ -22,7 +22,6 @@
     <a class="{{ 'active' if request.url.path.startswith('/profile/edit') }}" href="/profile/edit"><svg class="i"><use href="#i-settings"></use></svg>Settings</a>
   </nav>
   <div class="side-foot">
-    <a href="/products"><svg class="i"><use href="#i-search"></use></svg>Browse marketplace</a>
     <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button><svg class="i"><use href="#i-logout"></use></svg>Logout</button></form>
   </div>
 </aside>

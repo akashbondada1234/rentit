@@ -1,10 +1,11 @@
 """Seed a varied local catalog for screenshots and demonstrations."""
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import OwnerProfile, Product, RenterProfile, User
+from app.models import Booking, OwnerProfile, Product, RenterProfile, User
 from app.security import hash_password
 
 PRODUCTS = [
@@ -20,6 +21,20 @@ PRODUCTS = [
     ("Analog Recording Studio Session", "Music", "A professionally treated control room with an analog console, studio monitors, and outboard gear for a full day of recording.", "2500.00", "Mumbai", "Excellent", "catalog/photos/lighting.jpg"),
     ("Breville Barista Espresso Machine", "Home", "Premium countertop espresso machine for events, pop-ups, and coffee lovers.", "1500.00", "Chandigarh", "Good", "catalog/photos/espresso.jpg"),
     ("Herman Miller-Style Office Chair", "Home", "Premium ergonomic chair for a focused home office or study setup.", "300.00", "Jaipur", "Like new", "catalog/photos/chair.jpg"),
+]
+
+DEMO_BOOKINGS = [
+    # (product name, start offset in days from today, end offset, status)
+    ("Canon EOS 6D Mark II Camera Kit", -46, -44, "returned"),
+    ("Canon EOS 6D Mark II Camera Kit", -25, -22, "handed_over"),
+    ("Canon EOS 6D Mark II Camera Kit", -15, -13, "approved"),
+    ("Canon EOS 6D Mark II Camera Kit", -10, -8, "rejected"),
+    ("Canon EOS 6D Mark II Camera Kit", 8, 11, "pending"),
+    ("Quechua Air Seconds Camping Tent", 3, 6, "pending"),
+    ("MacBook Pro M4 Creator Laptop", -8, -6, "approved"),
+    ("Hybrid City Bicycle", -5, -2, "handed_over"),
+    ("Full-HD Event Projector", -30, -27, "returned"),
+    ("Skullcandy Premium Audio Bundle", -18, -16, "rejected"),
 ]
 
 LEGACY_NAMES = {
@@ -80,7 +95,24 @@ try:
             db.add(Product(owner_id=owner.id, name=name, category=category, description=description,
                            daily_price=Decimal(price), pickup_location=location, condition=condition,
                            image_path=image, is_available=True, is_active=True))
+    today = date.today()
+    added_bookings = 0
+    for product_name, start_offset, end_offset, status in DEMO_BOOKINGS:
+        product = db.scalar(select(Product).where(Product.name == product_name))
+        if not product:
+            continue
+        start = today + timedelta(days=start_offset)
+        end = today + timedelta(days=end_offset)
+        exists = db.scalar(select(Booking.id).where(
+            Booking.product_id == product.id, Booking.renter_id == renter.id,
+            Booking.start_date == start, Booking.end_date == end))
+        if exists:
+            continue
+        days = (end - start).days
+        db.add(Booking(product_id=product.id, renter_id=renter.id, start_date=start, end_date=end,
+                       rental_days=days, total_price=product.daily_price * days, status=status))
+        added_bookings += 1
     db.commit()
-    print(f"Seeded {len(PRODUCTS)} RentIt products and the demo owner/renter accounts.")
+    print(f"Seeded {len(PRODUCTS)} RentIt products, demo owner/renter accounts, and {added_bookings} demo bookings.")
 finally:
     db.close()

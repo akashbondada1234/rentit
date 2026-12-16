@@ -11,12 +11,12 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `product-detail.png` | Public | Immersive product page: large editorial photo, serif title, pickup/owner/condition meta, sticky booking rail, lifecycle states card |
 | `product-detail-renter.png` | Renter | Signed-in detail page with "Request a Booking" call to action, booking states, and "Your Bookings for this Item" history |
 | `register-owner.png` | Public | Split bone/forest editorial auth panel with CSRF-protected registration form |
-| `owner-dashboard.png` | Owner | Fixed forest workspace sidebar, light paper workspace, white stat cards with tinted corners, pill status tabs, and booking-request table with Approve/Reject/Handover/Return row actions |
+| `owner-dashboard.png` | Owner | Fixed forest workspace sidebar (Dashboard, My Listings, Bookings, Add Listing, My Profile, Settings, Logout), header with Add New Listing, four stat cards (Active Listings, Booking Requests, Ongoing Rentals, Completed Rentals), underlined status tabs with counts in parentheses, and the Booking Requests & Rentals table with thumbnails and Approve/Reject/Handover/Return/View Details actions |
 | `owner-products.png` | Owner | Listing management grid with edit, pause/enable, and deactivate actions |
 | `owner-bookings.png` | Owner | Booking ledger with pill status filters and lifecycle actions |
 | `renter-dashboard.png` | Renter | Renter workspace variant: stat cards, section tabs, and recent bookings table |
 | `renter-bookings.png` | Renter | Full booking history with wrapped status tabs |
-| `booking-form.png` | Renter | Dedicated "Request a Booking" page: product summary card with Category / Location / Owner and Rental Rate, Booking Details card with Start/End Date, Duration + Estimated Total band and Submit Booking Request button, plus a rail with Booking States (Pending → Approved → Handed Over → Returned) and "Your Bookings for this Item" |
+| `booking-form.png` | Renter | Dedicated "Request a Booking" page: product summary card with Category / Location / Owner and a boxed Rental Rate, Booking Details card with Start/End Date, computed Duration (3 days) + Estimated Total (₹3,600 · ₹1,200 × 3 days) in the green band and centered Submit Booking Request button, plus a rail with Booking States (Pending → Approved → Handed Over → Returned) and "Your Bookings for this Item" across all five statuses |
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
 | `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
 | `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
