@@ -1,39 +1,33 @@
 {% extends "base.html" %}{% block title %}RentIt — Rent what you need{% endblock %}
 {% block content %}
-<section class="hero-panel">
+<section class="hero-split">
   <div class="hero-copy">
-    <p class="hero-eyebrow"><span class="dot"></span>Peer-to-peer rental marketplace</p>
-    <h1>Rent what you need.<em>List what you own.</em></h1>
-    <p class="hero-lede">Everyday items, gear, and equipment from people nearby — request your dates, get owner approval, and track every handover.</p>
+    <h1>Rent what you need,<em>list what you own.</em></h1>
+    <p class="hero-lede">A peer-to-peer rental marketplace for everyday items, gear, and equipment. Request your dates, get owner approval, and track every handover.</p>
     <div class="hero-actions">
-      <a class="button button-accent" href="/register/owner"><svg class="i i-sm"><use href="#i-plus"></use></svg>List an item</a>
-      <a class="button button-outline" href="/products"><svg class="i i-sm"><use href="#i-grid"></use></svg>Browse listings</a>
+      <a class="button" href="/register/owner"><svg class="i i-sm"><use href="#i-plus"></use></svg>List an Item</a>
+      <a class="button button-outline" href="/products"><svg class="i i-sm"><use href="#i-grid"></use></svg>Browse Listings</a>
     </div>
-    <dl class="hero-stats">
-      <div><dt>{{ products|length }}</dt><dd>Live listings</dd></div>
-      <div><dt>3</dt><dd>Account roles</dd></div>
-      <div><dt>0</dt><dd>Payment steps</dd></div>
-    </dl>
   </div>
-  <div class="hero-gallery">
-    <figure class="hero-main"><img src="/static/catalog/lifestyle-1.jpg" alt="Friends sharing an outdoor rental experience"></figure>
-    <figure class="hero-mini hero-mini-a"><img src="/static/catalog/photos/camera.jpg" alt="Camera for rent"></figure>
-    <figure class="hero-mini hero-mini-b"><img src="/static/catalog/photos/espresso.jpg" alt="Espresso machine for rent"></figure>
-    <span class="hero-tag">Rentals near you</span>
+  <div class="hero-collage">
+    <img class="hc hc-a" src="/static/catalog/photos/camera.jpg" alt="Canon camera for rent">
+    <img class="hc hc-b" src="/static/catalog/photos/laptop.jpg" alt="MacBook laptop for rent">
+    <img class="hc hc-c" src="/static/catalog/photos/tent.jpg" alt="Camping tent for rent">
+    <img class="hc hc-d" src="/static/catalog/photos/lighting.jpg" alt="Studio lighting for rent">
+    <span class="hc-tag"><span class="dot"></span>{{ products|length }} items ready to rent</span>
   </div>
 </section>
 
-<form class="search-panel search-overlap" method="get" action="/products">
+<form class="search-panel" method="get" action="/products">
   <div class="search-head">
-    <h2><svg class="i"><use href="#i-search"></use></svg>Find something to rent</h2>
-    <span class="muted">Five filters, one request</span>
+    <h2><svg class="i"><use href="#i-search"></use></svg>Find Items to Rent</h2>
   </div>
   <div class="search-grid">
-    <label>Search<input name="q" placeholder="camera, tent, laptop…"></label>
-    <label>Category<select name="category"><option value="">All categories</option>{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
-    <label>Location<input name="location" placeholder="Hyderabad"></label>
-    <label>Price per day<select name="price">
-      <option value="">Any price</option>
+    <label>Search<input name="q" placeholder="e.g. camera, tent, laptop"></label>
+    <label>Category<select name="category"><option value="">All Categories</option>{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
+    <label>Location<input name="location" placeholder="All Locations"></label>
+    <label>Price Range (per day)<select name="price">
+      <option value="">Any Price</option>
       <option value="under-500">Under ₹500</option>
       <option value="500-1000">₹500 – ₹1,000</option>
       <option value="1000-2000">₹1,000 – ₹2,000</option>
@@ -41,23 +35,15 @@
     </select></label>
     <label>Availability<select name="availability">
       <option value="available">Available now</option>
-      <option value="any">All listings</option>
+      <option value="any">Any Time</option>
     </select></label>
     <button class="button search-submit"><svg class="i i-sm"><use href="#i-search"></use></svg>Search</button>
   </div>
 </form>
 
-<div class="cat-band">
-  <span class="cat-label">Browse by category</span>
-  <div class="cat-chips">
-    <a class="cat-chip active" href="/products">All</a>
-    {% for item in categories %}<a class="cat-chip" href="/products?category={{ item|urlencode }}">{{ item }}</a>{% endfor %}
-  </div>
-</div>
-
 <div class="section-heading">
-  <h2>Available listings</h2>
-  <a class="text-link" href="/products">Showing {{ products|length }} items <svg class="i i-sm"><use href="#i-arrow-right"></use></svg></a>
+  <h2>Available Listings</h2>
+  <span class="result-count">Showing {{ products|length }} items</span>
 </div>
-<div class="grid">{% for product in products %}{% include "products/card.html" %}{% else %}<p class="empty">No listings yet. Check back soon.</p>{% endfor %}</div>
+<div class="grid grid-5">{% for product in products %}{% include "products/card.html" %}{% else %}<p class="empty">No listings yet. Check back soon.</p>{% endfor %}</div>
 {% endblock %}

@@ -6,16 +6,17 @@ Captured from a clean, seeded database with the current application build ("Atel
 
 | File | Role | What it demonstrates |
 |---|---|---|
-| `home.png` | Public | Forest hero panel with pinned product photos and stat row, overlapping white five-field search card, category chip band, and four-column photographic listing grid with price/availability overlays |
-| `products.png` | Public/Renter | Collection header, server-side GET filters (name, category, location, price, availability), category chips, and listing cards |
+| `home.png` | Public | Split hero (headline + List an Item / Browse Listings on the left, four-photo product collage on the right), boxed "Find Items to Rent" search panel with five fields and Search, "Available Listings" heading with "Showing 12 items", and a five-column card grid with category pill, serif title, description, price line, pin location and "View Details →" |
+| `products.png` | Public/Renter | Browse Listings header, same boxed five-field search panel, and the five-column listing grid |
 | `product-detail.png` | Public | Immersive product page: large editorial photo, serif title, pickup/owner/condition meta, sticky booking rail, lifecycle states card |
+| `product-detail-renter.png` | Renter | Signed-in detail page with "Request a Booking" call to action, booking states, and "Your Bookings for this Item" history |
 | `register-owner.png` | Public | Split bone/forest editorial auth panel with CSRF-protected registration form |
 | `owner-dashboard.png` | Owner | Fixed forest workspace sidebar, light paper workspace, white stat cards with tinted corners, pill status tabs, and booking-request table with Approve/Reject/Handover/Return row actions |
 | `owner-products.png` | Owner | Listing management grid with edit, pause/enable, and deactivate actions |
 | `owner-bookings.png` | Owner | Booking ledger with pill status filters and lifecycle actions |
 | `renter-dashboard.png` | Renter | Renter workspace variant: stat cards, section tabs, and recent bookings table |
 | `renter-bookings.png` | Renter | Full booking history with wrapped status tabs |
-| `booking-form.png` | Renter | Signed-in booking request on the detail page: sticky rail with date fields, estimate band, booking states, and per-item booking history |
+| `booking-form.png` | Renter | Dedicated "Request a Booking" page: product summary card with Category / Location / Owner and Rental Rate, Booking Details card with Start/End Date, Duration + Estimated Total band and Submit Booking Request button, plus a rail with Booking States (Pending → Approved → Handed Over → Returned) and "Your Bookings for this Item" |
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
 | `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
 | `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
@@ -24,11 +25,12 @@ Captured from a clean, seeded database with the current application build ("Atel
 
 | File | Role | What it demonstrates |
 |---|---|---|
-| `mobile-home.png` | Public | Stacked hero, single-column search card, horizontally scrolling category chips, and two-column listing grid |
-| `mobile-products.png` | Public | Collection header, stacked filters, scrolling category chips, and two-column listing grid |
+| `mobile-home.png` | Public | Stacked hero with collage, single-column search card, and two-column listing grid |
+| `mobile-products.png` | Public | Browse Listings header, stacked search card, and two-column listing grid |
 | `mobile-detail.png` | Public | Full-width product photo, stacked detail meta cards, and booking panel below the editorial copy |
+| `mobile-detail-renter.png` | Renter | Signed-in detail page with Request a Booking CTA, states card, and per-item history |
 | `mobile-register.png` | Public | Auth visual stacked above the registration form |
-| `mobile-booking.png` | Renter | Signed-in detail page: booking rail, estimate band, states card, and per-item history |
+| `mobile-booking.png` | Renter | Stacked Request a Booking page: summary card, rental rate row, Booking Details form, states card, and per-item history |
 | `mobile-bookings.png` | Renter | Wrapped status tabs and stacked booking cards with labeled fields |
 | `mobile-renter-dashboard.png` | Renter | Compact workspace header, two-column stat cards, and stacked booking cards |
 | `mobile-owner-dashboard.png` | Owner | Horizontal forest workspace bar, two-column stat cards, wrapped tabs, and booking cards with row actions |

@@ -15,17 +15,17 @@
     {% if product.image_path %}
     <a class="card-media" href="/owner/products/{{ product.id }}/edit">
       <img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}">
-      <span class="card-price">₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></span>
-      <span class="card-avail{{ '' if product.is_available else ' paused' }}">{{ "Available" if product.is_available else "Paused" }}</span>
+      {% if not product.is_available %}<span class="card-avail paused">Paused</span>{% endif %}
     </a>
     {% endif %}
     <div class="card-body">
-      <p class="card-cat">{{ product.category }}</p>
-      <h3>{{ product.name }}</h3>
+      <p class="card-cat"><svg class="i"><use href="#i-tag"></use></svg>{{ product.category }}</p>
+      <h3><a href="/owner/products/{{ product.id }}/edit">{{ product.name }}</a></h3>
       <p class="card-desc">{{ product.description }}</p>
+      <p class="card-rate"><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }}</strong><span>/ {{ product.rate_unit }}</span></p>
       <div class="card-foot">
         <span class="pin"><svg class="i"><use href="#i-pin"></use></svg>{{ product.pickup_location }}</span>
-        <a class="view-link text-link" href="/owner/products/{{ product.id }}/edit">Edit</a>
+        <a class="view-link text-link" href="/owner/products/{{ product.id }}/edit">Edit <svg class="i"><use href="#i-arrow-right"></use></svg></a>
       </div>
       <div class="actions-cell">
         <form class="inline" method="post" action="/owner/products/{{ product.id }}/availability"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small"><svg class="i"><use href="#i-clock"></use></svg>{{ "Pause" if product.is_available else "Enable" }}</button></form>

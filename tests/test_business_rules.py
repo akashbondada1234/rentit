@@ -390,6 +390,25 @@ def test_renter_sees_their_bookings_for_item(env):
     assert "status-approved" in response.text
 
 
+def test_booking_request_page_renders_for_renter_only(env):
+    guest = env.client.get(f"/products/{env.product.id}/book", follow_redirects=False)
+    assert guest.status_code == 303
+    assert guest.headers["location"] == "/login"
+
+    login(env.client, env.owner)
+    owner = env.client.get(f"/products/{env.product.id}/book", follow_redirects=False)
+    assert owner.status_code == 303
+    assert owner.headers["location"] == f"/products/{env.product.id}"
+
+    login(env.client, env.renter)
+    page = env.client.get(f"/products/{env.product.id}/book")
+    assert page.status_code == 200
+    assert "Request a Booking" in page.text
+    assert "Booking Details" in page.text
+    assert "Booking States" in page.text
+    assert f'action="/products/{env.product.id}/book"' in page.text
+
+
 def test_validation_errors_preserve_submitted_values(env):
     token = get_token(env.client, "/login")
     response = env.client.post(

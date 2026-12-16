@@ -43,25 +43,9 @@
       {% if request.session.get('user_id') and request.session.get('role') == 'renter' %}
         {% if product.is_available %}
         <h2><svg class="i"><use href="#i-calendar"></use></svg>Request these dates</h2>
-        <form method="post" action="/products/{{ product.id }}/book">
-          <input type="hidden" name="csrf" value="{{ csrf }}">
-          <div class="date-grid">
-            <label>Start date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
-            <label>End date <span>*</span><input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
-          </div>
-          <div class="estimate-band">
-            <div>
-              <span class="eb-head"><svg class="i"><use href="#i-calendar"></use></svg>Duration</span>
-              <strong>Counted in days</strong>
-            </div>
-            <div>
-              <span class="eb-head"><svg class="i"><use href="#i-coins"></use></svg>Estimated total</span>
-              <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }}<small>× rental days</small></strong>
-            </div>
-          </div>
-          <p class="booking-note">The server confirms the exact number of days and the total when you submit. Overlapping confirmed bookings are blocked.</p>
-          <button class="button button-block"><svg class="i i-sm"><use href="#i-send"></use></svg>Submit booking request</button>
-        </form>
+        <p class="muted">Pick your start and end dates on the booking page and send the request to the owner.</p>
+        <a class="button button-block" href="/products/{{ product.id }}/book"><svg class="i i-sm"><use href="#i-send"></use></svg>Request a Booking</a>
+        <p class="booking-note" style="margin-top:.85rem">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days.</p>
         {% else %}
         <h2><svg class="i"><use href="#i-info"></use></svg>Listing paused</h2>
         <p class="muted">This listing is paused by the owner. Explore other products while it is unavailable.</p>

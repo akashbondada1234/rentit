@@ -1,0 +1,92 @@
+{% extends "base.html" %}{% block title %}Request a Booking — RentIt{% endblock %}
+{% block content %}
+{% set state_labels = {'pending': 'Pending', 'approved': 'Approved', 'handed_over': 'Handed Over', 'returned': 'Returned', 'rejected': 'Rejected'} %}
+<a class="back-link" href="/products/{{ product.id }}"><svg class="i"><use href="#i-arrow-left"></use></svg>Back to Listing</a>
+
+<div class="book-head">
+  <h1>Request a Booking</h1>
+  <p>Select your rental dates and submit a booking request to the owner.</p>
+</div>
+
+<div class="book-layout">
+  <div class="book-main">
+    <section class="summary-card">
+      {% if product.image_path %}
+      <div class="summary-media"><img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}"></div>
+      {% endif %}
+      <div class="summary-info">
+        <h2>{{ product.name }}</h2>
+        <p class="summary-desc">{{ product.description }}</p>
+        <ul class="summary-meta">
+          <li><svg class="i"><use href="#i-tag"></use></svg><span>Category:</span><strong>{{ product.category }}</strong></li>
+          <li><svg class="i"><use href="#i-pin"></use></svg><span>Location:</span><strong>{{ product.pickup_location }}</strong></li>
+          <li><svg class="i"><use href="#i-user"></use></svg><span>Owner:</span><strong>{{ product.owner.full_name }}</strong></li>
+        </ul>
+      </div>
+      <div class="summary-rate">
+        <span>Rental Rate</span>
+        <strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></strong>
+        <span class="availability{{ '' if product.is_available else ' paused' }}">{{ "Available for rent" if product.is_available else "Currently unavailable" }}</span>
+      </div>
+    </section>
+
+    <section class="booking-details">
+      <h2><svg class="i"><use href="#i-calendar"></use></svg>Booking Details</h2>
+      {% if product.is_available %}
+      <form method="post" action="/products/{{ product.id }}/book">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="book-dates">
+          <label>Start Date <span>*</span><input required type="date" name="start_date" min="{{ today.isoformat() }}" value="{{ form_values.get('start_date', '') }}"></label>
+          <label>End Date <span>*</span><input required type="date" name="end_date" min="{{ today.isoformat() }}" value="{{ form_values.get('end_date', '') }}"></label>
+        </div>
+        <div class="book-band">
+          <div>
+            <span class="bb-ico"><svg class="i"><use href="#i-calendar"></use></svg></span>
+            <div><small>Duration</small><strong>Counted in days</strong></div>
+          </div>
+          <div>
+            <span class="bb-ico"><svg class="i"><use href="#i-coins"></use></svg></span>
+            <div><small>Estimated Total</small><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }} <em>(daily rate × rental days)</em></strong></div>
+          </div>
+        </div>
+        <p class="booking-note">Rental days are counted from the start date to the end date (the end date is exclusive). The total is calculated on the server as the daily rate × rental days when you submit. Overlapping confirmed bookings are blocked.</p>
+        <button class="button book-submit"><svg class="i i-sm"><use href="#i-send"></use></svg>Submit Booking Request</button>
+      </form>
+      {% else %}
+      <p class="muted">This listing is paused by the owner. Explore other products while it is unavailable.</p>
+      <a class="button button-outline" href="/products">Browse Listings</a>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="book-side">
+    <section class="side-card">
+      <h2><svg class="i"><use href="#i-info"></use></svg>Booking States</h2>
+      <p class="muted">A booking goes through the following states:</p>
+      <ol class="states-flow">
+        <li>Pending</li><li>Approved</li><li>Handed Over</li><li>Returned</li>
+      </ol>
+      <p class="muted">A request can be rejected before handover. Handover is only possible after approval, and a return is only recorded after handover.</p>
+    </section>
+
+    {% if my_bookings %}
+    <section class="side-card">
+      <h2><svg class="i"><use href="#i-layers"></use></svg>Your Bookings for this Item</h2>
+      <ul class="book-history">
+        {% for booking in my_bookings %}
+        <li>
+          <span class="history-icon"><svg class="i"><use href="#i-calendar"></use></svg></span>
+          <div class="bh-info">
+            <strong>{{ booking.start_date.strftime('%d %b %Y') }} – {{ booking.end_date.strftime('%d %b %Y') }}</strong>
+            <span>({{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }}) <i>|</i> Total: ₹{{ "{:,.0f}".format(booking.total_price|float) }}</span>
+          </div>
+          <span class="status status-{{ booking.status }}">{{ state_labels.get(booking.status, booking.status|status_label) }}</span>
+          <a class="button-small" href="/bookings?status={{ booking.status }}">View</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

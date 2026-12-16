@@ -20,7 +20,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 | 12 Security | Hashing, sessions/cookies, CSRF, ownership, validation, safe SQL, safe uploads, no leaked hashes | Argon2id, signed session cookies, CSRF on every POST, generated upload names, SQLAlchemy expressions |
 | 13 Folder structure | Suggested organization | Simplified structure noted under deviations |
 | 14 Roadmap | Eight phases completed | `DEVELOPMENT_PLAN.md` |
-| 15 Testing | Authentication, listings, booking logic, security checks | 32 automated tests; invalid paths from the DOCX plus handbook checklist |
+| 15 Testing | Authentication, listings, booking logic, security checks | 33 automated tests; invalid paths from the DOCX plus handbook checklist |
 | 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css` with desktop and mobile layouts; role-aware header (Home, Browse Listings, My Bookings, My Listings) and a native `<details>` workspace menu on the RentIt logo (Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout); required fields labelled; server-side flash messages; submitted values preserved after validation errors |
 | 17 Evaluation | Auth 15, listings 15, discovery 10, bookings 25, availability 15, lifecycle 10, quality 10 | All weighted areas implemented; see `docs/ACCEPTANCE_MATRIX.md` |
 | 18 Submission | Source, models, migrations, env example, requirements, README, role flows/credentials, screenshots, ERD/architecture/user-flow, overlap and authorization test evidence, lifecycle demo | All present; see final checklist below |
@@ -65,7 +65,7 @@ The handbook states that route names are planning examples. The implemented name
 2. **`BookingEvent`:** omitted because the handbook marks it as optional; `Booking.status` plus timestamps cover the required lifecycle.
 3. **Profile fields:** `OwnerProfile` / `RenterProfile` store phone, location, and owner bio. Optional profile images are not implemented; the handbook only suggests them.
 4. **Folder structure:** route handlers and reusable helpers live in `app/main.py`, and all models live in `app/models.py`, matching the DOCX instruction that models be defined in `models.py`. The handbook's `routers/` and `services/` split is a suggestion, not a requirement.
-5. **Visual system:** the interface keeps the handbook's page anatomy (split discovery hero, boxed five-field search, dashboard sidebar with stat cards and tabbed bookings, two-column booking-request page) but uses its own "Atelier" design system: warm bone canvas, deep forest navigation, sidebar, hero and footer, lime accents, Instrument Serif display headings with Inter UI, and page-specific layouts (editorial product detail with sticky booking rail, split bone/forest auth panel, light-paper dashboard workspace). Orange and navy are not used. Desktop and 390 px mobile captures are in `docs/screenshots/`.
+5. **Visual system:** the interface follows the reference mockups page-for-page: split discovery hero with a photo collage, boxed five-field "Find Items to Rent" search, "Available Listings" five-column card grid with category pill / price line / View Details, dashboard sidebar with stat cards and tabbed bookings, and a dedicated two-column "Request a Booking" page (`/products/{id}/book`) with product summary, Booking Details form, Booking States and per-item history. It uses the "Atelier" design system: warm bone canvas, deep forest navigation, sidebar, hero and footer, lime accents, Instrument Serif display headings with Inter UI, editorial product detail, and split bone/forest auth panel. Orange and navy are not used. Desktop and 390 px mobile captures are in `docs/screenshots/`.
 
 ## Final-submission checklist
 
@@ -86,4 +86,4 @@ Verification command:
 python -m pytest -q
 ```
 
-Expected result: **32 passed**.
+Expected result: **33 passed**.

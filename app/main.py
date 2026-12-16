@@ -449,6 +449,24 @@ def product_detail(request: Request, product_id: int, db: Session = Depends(get_
                   my_bookings=my_bookings)
 
 
+@app.get("/products/{product_id}/book", response_class=HTMLResponse)
+def book_page(request: Request, product_id: int, db: Session = Depends(get_db)):
+    product = db.scalar(select(Product).options(joinedload(Product.owner)).where(Product.id == product_id, Product.is_active))
+    if not product:
+        return HTMLResponse("Product not found", status_code=404)
+    user = user_from_session(request, db)
+    if not user:
+        return redirect("/login")
+    if user.role != "renter":
+        return redirect(f"/products/{product_id}")
+    my_bookings = db.scalars(
+        select(Booking).where(Booking.product_id == product.id, Booking.renter_id == user.id)
+        .order_by(Booking.id.desc())
+    ).all()
+    return render(request, "products/book.html", product=product, today=date.today(),
+                  my_bookings=my_bookings)
+
+
 @app.post("/products/{product_id}/book")
 def book_product(request: Request, product_id: int, start_date: str = Form(...), end_date: str = Form(...),
                  csrf: str = Form(""), db: Session = Depends(get_db)):
@@ -461,13 +479,13 @@ def book_product(request: Request, product_id: int, start_date: str = Form(...),
     if not post_ok(request, csrf) or not product or not product.is_active or not product.is_available:
         return HTMLResponse("Invalid request", status_code=400)
     if product.owner_id == user.id:
-        return fail(request, f"/products/{product_id}", "Owners cannot rent their own products.", dates_values)
+        return fail(request, f"/products/{product_id}/book", "Owners cannot rent their own products.", dates_values)
     if not dates:
-        return fail(request, f"/products/{product_id}",
+        return fail(request, f"/products/{product_id}/book",
                     "End date must be after today and after start date.", dates_values)
     start, end = dates
     if overlap_exists(db, product.id, start, end):
-        return fail(request, f"/products/{product_id}",
+        return fail(request, f"/products/{product_id}/book",
                     "Those dates overlap a confirmed booking.", dates_values)
     days = (end - start).days
     db.add(Booking(product_id=product.id, renter_id=user.id, start_date=start, end_date=end,
