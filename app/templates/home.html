@@ -5,7 +5,15 @@
     <h1>Rent what you need,<em>list what you own.</em></h1>
     <p class="hero-lede">A peer-to-peer rental marketplace for everyday items, gear, and equipment. Request your dates, get owner approval, and track every handover.</p>
     <div class="hero-actions">
+      {% if current_user and request.session.get('role') == 'owner' %}
+      <a class="button" href="/owner/products/new"><svg class="i i-sm"><use href="#i-plus"></use></svg>Add a Listing</a>
+      {% elif current_user and request.session.get('role') == 'renter' %}
+      <a class="button" href="/bookings"><svg class="i i-sm"><use href="#i-calendar"></use></svg>My Bookings</a>
+      {% elif current_user and request.session.get('role') == 'admin' %}
+      <a class="button" href="/admin"><svg class="i i-sm"><use href="#i-shield"></use></svg>Admin Console</a>
+      {% else %}
       <a class="button" href="/register/owner"><svg class="i i-sm"><use href="#i-plus"></use></svg>List an Item</a>
+      {% endif %}
       <a class="button button-outline" href="/products"><svg class="i i-sm"><use href="#i-grid"></use></svg>Browse Listings</a>
     </div>
   </div>

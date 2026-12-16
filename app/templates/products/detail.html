@@ -79,7 +79,7 @@
         <li>
           <span class="history-icon"><svg class="i"><use href="#i-calendar"></use></svg></span>
           <div class="history-date">
-            <strong>{{ booking.start_date }} – {{ booking.end_date }}</strong>
+            <strong>{{ booking.start_date|date_label }} – {{ booking.end_date|date_label }}</strong>
             <span>{{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }} · ₹{{ "{:,.0f}".format(booking.total_price|float) }}</span>
           </div>
           <span class="status status-{{ booking.status }}">{{ booking.status|status_label }}</span>

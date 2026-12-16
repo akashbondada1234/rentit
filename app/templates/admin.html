@@ -56,7 +56,7 @@
       <td data-label="Product"><div class="table-product">{% if product.image_path %}<img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="">{% endif %}<span>{{ product.name }}</span></div></td>
       <td data-label="Owner">{{ product.owner.full_name }}</td>
       <td data-label="Status"><span class="status {{ 'status-approved' if product.is_active else 'status-rejected' }}">{{ "Active" if product.is_active else "Removed" }}</span></td>
-      <td data-label="Actions"><form class="inline" method="post" action="/admin/products/{{ product.id }}/moderate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button-small approve" name="action" value="approve"><svg class="i"><use href="#i-check"></use></svg>Approve</button><button class="button-small" name="action" value="deactivate">Deactivate</button><button class="button-small reject" name="action" value="remove"><svg class="i"><use href="#i-x"></use></svg>Remove</button></form></td>
+      <td data-label="Actions"><form class="inline" method="post" action="/admin/products/{{ product.id }}/moderate"><input type="hidden" name="csrf" value="{{ csrf }}">{% if product.is_active %}<button class="button-small" name="action" value="deactivate">Deactivate</button>{% else %}<button class="button-small approve" name="action" value="approve"><svg class="i"><use href="#i-check"></use></svg>Approve</button>{% endif %}<button class="button-small reject" name="action" value="remove"><svg class="i"><use href="#i-x"></use></svg>Remove</button></form></td>
     </tr>
   {% else %}
     <tr><td colspan="4">No products yet.</td></tr>

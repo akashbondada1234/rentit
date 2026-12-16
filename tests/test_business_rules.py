@@ -611,3 +611,23 @@ def test_product_discovery_filters(env):
     response = env.client.get("/products", params={"location": "Hyderabad"})
     assert "Canon Camera Kit" in response.text
     assert "City Bicycle" not in response.text
+
+
+def test_register_pages_render_their_role_heading(env):
+    owner_page = env.client.get("/register/owner")
+    assert owner_page.status_code == 200
+    assert "Register as Owner." in owner_page.text
+    assert "Register as None." not in owner_page.text
+
+    renter_page = env.client.get("/register/renter")
+    assert renter_page.status_code == 200
+    assert "Register as Renter." in renter_page.text
+    assert "Register as None." not in renter_page.text
+
+
+def test_unknown_path_renders_branded_404_page(env):
+    response = env.client.get("/this-page-does-not-exist")
+    assert response.status_code == 404
+    assert "Page Not Found" in response.text
+    assert "This page slipped away." in response.text
+    assert 'href="/products"' in response.text

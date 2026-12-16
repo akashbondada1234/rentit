@@ -20,7 +20,7 @@ Status: **all mandatory workflow, security, data, route, page, and submission re
 | 12 Security | Hashing, sessions/cookies, CSRF, ownership, validation, safe SQL, safe uploads, no leaked hashes | Argon2id, signed session cookies, CSRF on every POST, generated upload names, SQLAlchemy expressions |
 | 13 Folder structure | Suggested organization | Simplified structure noted under deviations |
 | 14 Roadmap | Eight phases completed | `DEVELOPMENT_PLAN.md` |
-| 15 Testing | Authentication, listings, booking logic, security checks | 34 automated tests; invalid paths from the DOCX plus handbook checklist |
+| 15 Testing | Authentication, listings, booking logic, security checks | 36 automated tests; invalid paths from the DOCX plus handbook checklist |
 | 16 UI/UX | Consistent visual language, clear feedback, labels, accessibility | Shared `base.html` + `style.css` with desktop and mobile layouts; role-aware header (Home, Browse Listings, My Bookings, My Listings) and a native `<details>` workspace menu on the RentIt logo (Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout); a persistent forest workspace sidebar (Dashboard, My Listings/Browse Listings, Bookings, Add Listing, My Profile, Settings, Logout) shared by every workspace page via `workspace.html`; required fields labelled; server-side flash messages; submitted values preserved after validation errors |
 | 17 Evaluation | Auth 15, listings 15, discovery 10, bookings 25, availability 15, lifecycle 10, quality 10 | All weighted areas implemented; see `docs/ACCEPTANCE_MATRIX.md` |
 | 18 Submission | Source, models, migrations, env example, requirements, README, role flows/credentials, screenshots, ERD/architecture/user-flow, overlap and authorization test evidence, lifecycle demo | All present; see final checklist below |
@@ -86,4 +86,4 @@ Verification command:
 python -m pytest -q
 ```
 
-Expected result: **34 passed**.
+Expected result: **36 passed**.

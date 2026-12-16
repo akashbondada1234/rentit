@@ -53,6 +53,7 @@ def session_identity(request: Request):
     return {
         "id": uid,
         "full_name": request.session.get("full_name", "Member"),
+        "email": request.session.get("email", ""),
         "role": request.session.get("role", ""),
     }
 
@@ -98,6 +99,11 @@ def flash(request: Request):
 def render(request: Request, name: str, **values):
     values["flash"] = flash(request)
     return templates.TemplateResponse(name, context(request, **values))
+
+
+@app.exception_handler(404)
+async def not_found_page(request: Request, exc):
+    return templates.TemplateResponse("errors/404.html", context(request, flash=None), status_code=404)
 
 
 def post_ok(request: Request, token: str | None):
@@ -185,7 +191,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 def register_form(request: Request, role: str):
     if role not in {"owner", "renter"}:
         return HTMLResponse("Not found", status_code=404)
-    return render(request, "auth/register.html", role=role)
+    return render(request, "auth/register.html", register_role=role)
 
 
 @app.post("/register/{role}")
@@ -224,6 +230,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...),
     request.session["user_id"] = user.id
     request.session["role"] = user.role
     request.session["full_name"] = user.full_name
+    request.session["email"] = user.email
     return redirect("/")
 
 
@@ -274,6 +281,8 @@ def profile_edit(request: Request, full_name: str = Form(...), phone: str = Form
         if user.role == "owner":
             profile.bio = bio.strip()
     db.commit()
+    request.session["full_name"] = user.full_name
+    request.session["email"] = user.email
     return redirect("/profile")
 
 

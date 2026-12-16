@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}RentIt{% endblock %}</title>
+  <meta name="description" content="RentIt is a peer-to-peer rental marketplace. Rent what you need, list what you own, and track every request, handover and return.">
+  <meta name="theme-color" content="#16352b">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=21">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=22">
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% include "partials/icons.html" %}
 {% set role = request.session.get('role') %}
 {% set path = request.url.path %}
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="nav">
   <div class="nav-inner">
     {% if current_user %}
@@ -94,27 +98,42 @@
     </div>
   </div>
 </header>
-<main class="container">
-  {% if flash %}<div class="notice"><svg class="i i-sm"><use href="#i-info"></use></svg>{{ flash }}</div>{% endif %}
+<main class="container" id="main">
+  {% if flash %}<div class="notice" role="status"><svg class="i i-sm"><use href="#i-info"></use></svg>{{ flash }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
 <footer class="site-foot">
   <div class="foot-inner">
     <div class="foot-brand">
-      <span class="brand-name">Rent<em>It</em></span>
+      <a class="brand" href="/" aria-label="RentIt home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 2.2 10V21h6.9v-6.3h5.8V21h6.9V10Z" fill="currentColor"/><path d="M12 2.4 2.2 10h19.6Z" fill="currentColor"/></svg>
+        <span class="brand-name">Rent<em>It</em></span>
+      </a>
       <p>A peer-to-peer rental marketplace for the things you need and the things you own. Request dates, get owner approval, track every handover.</p>
     </div>
     <div class="foot-col">
       <h3>Marketplace</h3>
       <a href="/products">Browse listings</a>
+      {% if current_user and role == 'owner' %}
+      <a href="/owner/products/new">Add a listing</a>
+      {% elif current_user %}
+      <a href="/dashboard">Your dashboard</a>
+      {% else %}
       <a href="/register/owner">List an item</a>
       <a href="/register/renter">Join as a renter</a>
+      {% endif %}
     </div>
     <div class="foot-col">
       <h3>Account</h3>
+      {% if current_user %}
+      <a href="/profile">My profile</a>
+      {% if role == 'admin' %}<a href="/admin">Admin console</a>{% else %}<a href="/bookings">Bookings</a>{% endif %}
+      <a href="/profile/edit">Settings</a>
+      {% else %}
       <a href="/login">Log in</a>
-      <a href="/dashboard">Dashboard</a>
-      <a href="/bookings">Bookings</a>
+      <a href="/register/owner">Register as owner</a>
+      <a href="/register/renter">Register as renter</a>
+      {% endif %}
     </div>
     <div class="foot-note">
       <span>© 2026 RentIt · Peer-to-peer rentals, made simple.</span>

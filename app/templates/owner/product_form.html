@@ -17,7 +17,7 @@
       <label>Condition<input required name="condition" value="{{ v.get('condition', product.condition if product else '') }}" placeholder="Like new"></label>
     </div>
     <label>Description<textarea required name="description" placeholder="Describe the item, what is included, and any rental notes.">{{ v.get('description', product.description if product else '') }}</textarea></label>
-    <label>Product image {% if product %}(optional — leave blank to keep the current photo){% endif %}<input {% if not product %}required{% endif %} type="file" name="image" accept=".jpg,.jpeg,.png,.webp"></label>
+    <label>Product image {% if product %}<span class="label-note">(optional — leave blank to keep the current photo)</span>{% endif %}<input class="file-input" {% if not product %}required{% endif %} type="file" name="image" accept=".jpg,.jpeg,.png,.webp"><span class="form-hint">JPG, PNG or WebP up to 5 MB. Uploads are stored under a generated filename.</span></label>
     <button class="button"><svg class="i i-sm"><use href="#i-check"></use></svg>Save listing</button>
   </form>
 </div>

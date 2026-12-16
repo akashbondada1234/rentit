@@ -90,4 +90,4 @@ Expected: only admins can reach these actions; owner and renter attempts return 
 python -m pytest -q
 ```
 
-Expected: **34 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.
+Expected: **36 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.
