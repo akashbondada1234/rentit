@@ -12,10 +12,10 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `product-detail-renter.png` | Renter | Signed-in detail page with "Request a Booking" call to action, booking states, and "Your Bookings for this Item" history |
 | `register-owner.png` | Public | Split bone/forest editorial auth panel with CSRF-protected registration form |
 | `owner-dashboard.png` | Owner | Fixed forest workspace sidebar (Dashboard, My Listings, Bookings, Add Listing, My Profile, Settings, Logout), header with Add New Listing, four stat cards (Active Listings, Booking Requests, Ongoing Rentals, Completed Rentals), underlined status tabs with counts in parentheses, and the Booking Requests & Rentals table with thumbnails and Approve/Reject/Handover/Return/View Details actions |
-| `owner-products.png` | Owner | Listing management grid with edit, pause/enable, and deactivate actions |
-| `owner-bookings.png` | Owner | Booking ledger with pill status filters and lifecycle actions |
-| `renter-dashboard.png` | Renter | Renter workspace variant: stat cards, section tabs, and recent bookings table |
-| `renter-bookings.png` | Renter | Full booking history with wrapped status tabs |
+| `owner-products.png` | Owner | Persistent workspace sidebar (My Listings active) with listing management grid and edit, pause/enable, and deactivate actions |
+| `owner-bookings.png` | Owner | Persistent workspace sidebar (Bookings active) with the booking ledger, underlined status tabs with counts, formatted dates, Return/View Details actions |
+| `renter-dashboard.png` | Renter | Renter workspace variant: persistent sidebar with Browse Listings, stat cards, section tabs, and recent bookings table |
+| `renter-bookings.png` | Renter | Renter booking history inside the persistent workspace sidebar with underlined status tabs |
 | `booking-form.png` | Renter | Dedicated "Request a Booking" page: product summary card with Category / Location / Owner and a boxed Rental Rate, Booking Details card with Start/End Date, computed Duration (3 days) + Estimated Total (₹3,600 · ₹1,200 × 3 days) in the green band and centered Submit Booking Request button, plus a rail with Booking States (Pending → Approved → Handed Over → Returned) and "Your Bookings for this Item" across all five statuses |
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
 | `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
@@ -34,6 +34,6 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `mobile-bookings.png` | Renter | Wrapped status tabs and stacked booking cards with labeled fields |
 | `mobile-renter-dashboard.png` | Renter | Compact workspace header, two-column stat cards, and stacked booking cards |
 | `mobile-owner-dashboard.png` | Owner | Horizontal forest workspace bar, two-column stat cards, wrapped tabs, and booking cards with row actions |
-| `mobile-owner-bookings.png` | Owner | Booking ledger on mobile with wrapped tabs and labeled action cards |
+| `mobile-owner-bookings.png` | Owner | Booking ledger on mobile with the horizontal workspace sidebar bar, tabs, and labeled action cards |
 
 All pages are server-rendered HTML/CSS; no client-side JavaScript is used.

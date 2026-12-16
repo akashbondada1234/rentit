@@ -412,7 +412,9 @@ body.dash .notice{position:fixed;z-index:80;top:1rem;right:1rem;max-width:26rem;
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.6rem 0 .8rem;flex-wrap:wrap}
 .panel-head h2{font-size:1rem;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
 .panel-head h2 .i{width:1.05rem;height:1.05rem;color:var(--moss)}
-.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:1.4rem;box-shadow:var(--shadow-sm)}
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow-x:auto;margin-bottom:1.4rem;box-shadow:var(--shadow-sm)}
+.dash-main .data-table thead th,.dash-main .data-table tbody td{padding-left:.5rem;padding-right:.5rem}
+.dash-main .data-table .table-product{min-width:8.5rem}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 .data-table{min-width:900px}
 thead th{background:var(--surface-2);color:var(--muted);text-align:left;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:.75rem .7rem;white-space:nowrap;border-bottom:1px solid var(--line)}

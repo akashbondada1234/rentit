@@ -324,6 +324,24 @@ def test_owner_dashboard_has_workspace_sidebar_and_stats(env):
         assert label in response.text
 
 
+def test_workspace_sidebar_persists_across_workspace_pages(env):
+    login(env.client, env.owner)
+    for path in ("/dashboard", "/owner/products", "/owner/products/new", "/bookings", "/profile", "/profile/edit"):
+        response = env.client.get(path)
+        assert response.status_code == 200
+        assert '<aside class="dash-side">' in response.text, path
+        for label in ("Dashboard", "My Listings", "Bookings", "Add Listing", "My Profile", "Settings", "Logout"):
+            assert label in response.text, (path, label)
+    renter_client = TestClient(app)
+    login(renter_client, env.renter)
+    for path in ("/dashboard", "/bookings", "/profile", "/profile/edit"):
+        response = renter_client.get(path)
+        assert response.status_code == 200
+        assert '<aside class="dash-side">' in response.text, path
+        assert "Browse Listings" in response.text
+        assert "My Listings" not in response.text
+
+
 def test_price_and_availability_discovery_filters(env):
     db = env.Session()
     try:

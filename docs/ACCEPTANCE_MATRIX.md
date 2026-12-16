@@ -11,7 +11,7 @@ This matrix maps the DOCX requirements to the implemented application and verifi
 | Product listing management | Owner create/edit/availability/deactivate routes | Owner templates, `owned_product()` checks, `test_owner_cannot_edit_or_decide_on_another_owners_records` |
 | Product images | Multipart upload, generated filenames, type/size validation | `save_image()`, `test_invalid_and_oversized_uploads_are_rejected` |
 | Name/category/location discovery | Home and `/products` GET forms with SQLAlchemy filters | `test_product_discovery_filters`, `test_home_page_exposes_get_discovery_form` |
-| Role-specific dashboards | Owner dashboard uses a fixed sidebar, stat cards, status tabs, and a booking table with row actions; renter dashboard lists bookings | `test_owner_dashboard_shows_incoming_request_actions`, `docs/screenshots/` |
+| Role-specific dashboards | Persistent forest workspace sidebar across every workspace page (dashboard, listings, add/edit listing, bookings, profile, settings); owner dashboard uses stat cards, status tabs, and a booking table with row actions; renter workspace lists bookings | `test_owner_dashboard_has_workspace_sidebar_and_stats`, `test_workspace_sidebar_persists_across_workspace_pages`, `docs/screenshots/` |
 | Validation feedback | Flash messages and repopulated form values after server-side errors | `test_validation_errors_preserve_submitted_values` |
 | Date and price calculation | Backend date validation, `end - start` rental days, daily price | `test_booking_date_rules`, `test_renter_booking_calculates_days_and_total` |
 | Overlap prevention | Confirmed-booking date query at request and approval time | `test_overlapping_confirmed_booking_is_rejected`, `test_second_overlapping_request_cannot_be_approved` |

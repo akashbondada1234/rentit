@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block bodyclass %}dash{% endblock %}
+{% block content %}
+<div class="dash-layout">
+{% include "partials/dash_sidebar.html" %}
+<div class="dash-main">
+{% block workspace %}{% endblock %}
+</div>
+</div>
+{% endblock %}

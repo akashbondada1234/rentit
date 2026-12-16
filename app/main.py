@@ -28,6 +28,7 @@ templates.env.filters["status_label"] = lambda value: {
     "returned": "Completed",
     "rejected": "Rejected",
 }.get(value, value.replace("_", " ").title())
+templates.env.filters["date_label"] = lambda value: f"{value.day} {value.strftime('%b %Y')}"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

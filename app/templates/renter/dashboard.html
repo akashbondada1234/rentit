@@ -1,8 +1,5 @@
-{% extends "base.html" %}{% block bodyclass %}dash{% endblock %}{% block title %}Renter Dashboard — RentIt{% endblock %}
-{% block content %}
-<div class="dash-layout">
-{% include "partials/dash_sidebar.html" %}
-<div class="dash-main">
+{% extends "workspace.html" %}{% block title %}Renter Dashboard — RentIt{% endblock %}
+{% block workspace %}
   <div class="dash-head">
     <div>
       <p class="eyebrow">Renter workspace</p>
@@ -53,8 +50,8 @@
       <tr>
         <td class="row-no" data-label="#">{{ loop.index }}</td>
         <td data-label="Product"><div class="table-product">{% if booking.product.image_path %}<img src="{{ '/static/' if booking.product.image_path.startswith('catalog/') else '/uploads/' }}{{ booking.product.image_path }}" alt="">{% endif %}<span>{{ booking.product.name }}</span></div></td>
-        <td data-label="Start Date" class="nowrap">{{ booking.start_date }}</td>
-        <td data-label="End Date" class="nowrap">{{ booking.end_date }}</td>
+        <td data-label="Start Date" class="nowrap">{{ booking.start_date|date_label }}</td>
+        <td data-label="End Date" class="nowrap">{{ booking.end_date|date_label }}</td>
         <td data-label="Duration" class="nowrap">{{ booking.rental_days }} day{{ '' if booking.rental_days == 1 else 's' }}</td>
         <td data-label="Est. Total"><span class="amount">₹{{ "{:,.0f}".format(booking.total_price|float) }}</span></td>
         <td data-label="Status"><span class="status status-{{ booking.status }}">{{ booking.status|status_label }}</span></td>
@@ -65,6 +62,4 @@
       {% endfor %}
     </tbody>
   </table></div>
-</div>
-</div>
 {% endblock %}
