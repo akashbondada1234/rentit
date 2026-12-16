@@ -1,21 +1,22 @@
 {% extends "base.html" %}{% block title %}Login — RentIt{% endblock %}
 {% block content %}
-<div class="auth-layout">
-  <div class="form-card">
-    <h1>Welcome Back</h1>
+<div class="auth-shell">
+  <div class="auth-form">
+    <p class="eyebrow">RentIt access</p>
+    <h1>Welcome back.</h1>
     <p class="muted">Log in to manage your listings, requests and rentals.</p>
     <form method="post">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label>Email<input required type="email" name="email" value="{{ form_values.get('email', '') }}" placeholder="you@example.com"></label>
       <label>Password<input required type="password" name="password" placeholder="Your password"></label>
-      <button class="button"><svg class="i i-sm"><use href="#i-logout"></use></svg>Login</button>
+      <button class="button"><svg class="i i-sm"><use href="#i-arrow-right"></use></svg>Log in</button>
     </form>
-    <p>New here? <a href="/register/renter">Register as renter</a> or <a href="/register/owner">owner</a>.</p>
+    <p class="auth-alt">New here? <a href="/register/renter">Register as a renter</a> or <a href="/register/owner">list an item as an owner</a>.</p>
   </div>
-  <aside class="auth-art">
-    <span>RENTIT / 02</span>
+  <aside class="auth-visual">
+    <span class="index">RENTIT / 02</span>
     <strong>Your next<br>adventure<br>starts here.</strong>
-    <small>Real products. Local owners.</small>
+    <small>Real products · Local owners</small>
   </aside>
 </div>
 {% endblock %}

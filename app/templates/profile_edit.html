@@ -1,16 +1,17 @@
 {% extends "base.html" %}{% block title %}Edit profile — RentIt{% endblock %}
 {% block content %}
-<a class="back-link" href="/profile"><svg class="i"><use href="#i-arrow-left"></use></svg>Back to Profile</a>
+<a class="back-link" href="/profile"><svg class="i"><use href="#i-arrow-left"></use></svg>Back to profile</a>
 <div class="form-card">
-  <h1>Edit Profile</h1>
+  <p class="eyebrow">Profile editor</p>
+  <h1>Edit profile</h1>
   <p class="muted">Keep your contact details current so rentals go smoothly.</p>
   <form method="post">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>Full Name<input required name="full_name" value="{{ form_values.get('full_name', user.full_name) }}"></label>
+    <label>Full name<input required name="full_name" value="{{ form_values.get('full_name', user.full_name) }}"></label>
     <label>Phone<input name="phone" value="{{ form_values.get('phone', profile.phone if profile else '') }}"></label>
     <label>Location<input name="location" value="{{ form_values.get('location', profile.location if profile else '') }}"></label>
     {% if user.role == "owner" %}<label>Bio<textarea name="bio">{{ form_values.get('bio', profile.bio if profile else '') }}</textarea></label>{% endif %}
-    <button class="button"><svg class="i i-sm"><use href="#i-check"></use></svg>Save Changes</button>
+    <button class="button"><svg class="i i-sm"><use href="#i-check"></use></svg>Save changes</button>
   </form>
 </div>
 {% endblock %}

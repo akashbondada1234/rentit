@@ -2,15 +2,31 @@
 {% block content %}
 <div class="page-head">
   <div>
+    <p class="eyebrow">Control room</p>
     <h1>Admin Dashboard</h1>
     <p>Keep the RentIt marketplace trusted, active and well moderated.</p>
   </div>
 </div>
 
 <div class="stat-grid stat-grid-3">
-  <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-users"></use></svg></span><div><p>Registered Users</p><strong>{{ users|length }}</strong><small>Owners, renters and admins</small></div></article>
-  <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-box"></use></svg></span><div><p>Listings</p><strong>{{ products|length }}</strong><small>Across every owner</small></div></article>
-  <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-flag"></use></svg></span><div><p>Open Reports</p><strong>{{ reports|length }}</strong><small>Awaiting moderation</small></div></article>
+  <article class="stat-card">
+    <span class="stat-ico"><svg class="i"><use href="#i-users"></use></svg></span>
+    <p>Registered Users</p>
+    <strong>{{ users|length }}</strong>
+    <small>Owners, renters and admins</small>
+  </article>
+  <article class="stat-card">
+    <span class="stat-ico"><svg class="i"><use href="#i-box"></use></svg></span>
+    <p>Listings</p>
+    <strong>{{ products|length }}</strong>
+    <small>Across every owner</small>
+  </article>
+  <article class="stat-card">
+    <span class="stat-ico"><svg class="i"><use href="#i-flag"></use></svg></span>
+    <p>Open Reports</p>
+    <strong>{{ reports|length }}</strong>
+    <small>Awaiting moderation</small>
+  </article>
 </div>
 
 <div class="panel-head"><h2><svg class="i"><use href="#i-users"></use></svg>Users</h2><span class="result-count">{{ users|length }} accounts</span></div>

@@ -1,23 +1,25 @@
 {% extends "base.html" %}{% block title %}Register — RentIt{% endblock %}
 {% block content %}
-<div class="auth-layout">
-  <div class="form-card">
-    <h1>Register as {{ role|title }}</h1>
+<div class="auth-shell">
+  <div class="auth-form">
+    <p class="eyebrow">Join the marketplace</p>
+    <h1>Register as {{ role|title }}.</h1>
     <p class="muted">Join the marketplace to list products or rent what you need.</p>
     <form method="post">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <label>Full Name<input required name="full_name" value="{{ form_values.get('full_name', '') }}" placeholder="e.g. Priya Sharma"></label>
+      <label>Full name<input required name="full_name" value="{{ form_values.get('full_name', '') }}" placeholder="Priya Sharma"></label>
       <label>Email<input required type="email" name="email" value="{{ form_values.get('email', '') }}" placeholder="you@example.com"></label>
       <label>Password (8+ characters)<input required minlength="8" type="password" name="password" placeholder="At least 8 characters"></label>
-      <label>Phone<input name="phone" value="{{ form_values.get('phone', '') }}" placeholder="e.g. 98765 43210"></label>
-      <label>Location<input name="location" value="{{ form_values.get('location', '') }}" placeholder="e.g. Hyderabad"></label>
-      <button class="button"><svg class="i i-sm"><use href="#i-user"></use></svg>Create Account</button>
+      <label>Phone<input name="phone" value="{{ form_values.get('phone', '') }}" placeholder="98765 43210"></label>
+      <label>Location<input name="location" value="{{ form_values.get('location', '') }}" placeholder="Hyderabad"></label>
+      <button class="button"><svg class="i i-sm"><use href="#i-user"></use></svg>Create account</button>
     </form>
+    <p class="auth-alt">Already a member? <a href="/login">Log in instead</a>.</p>
   </div>
-  <aside class="auth-art register-art">
-    <span>RENTIT / 03</span>
+  <aside class="auth-visual register-art">
+    <span class="index">RENTIT / 03</span>
     <strong>Share more.<br>Own less.</strong>
-    <small>List products or find what you need.</small>
+    <small>List products · Find what you need</small>
   </aside>
 </div>
 {% endblock %}

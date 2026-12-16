@@ -65,7 +65,7 @@ The handbook states that route names are planning examples. The implemented name
 2. **`BookingEvent`:** omitted because the handbook marks it as optional; `Booking.status` plus timestamps cover the required lifecycle.
 3. **Profile fields:** `OwnerProfile` / `RenterProfile` store phone, location, and owner bio. Optional profile images are not implemented; the handbook only suggests them.
 4. **Folder structure:** route handlers and reusable helpers live in `app/main.py`, and all models live in `app/models.py`, matching the DOCX instruction that models be defined in `models.py`. The handbook's `routers/` and `services/` split is a suggestion, not a requirement.
-5. **Visual system:** the interface follows the handbook mockups — navy navigation and owner sidebar, terracotta actions and prices, teal accents, white pages, a five-column listing grid, a boxed five-field discovery panel, tinted dashboard stat cards, and a two-column booking-request page. Desktop and 390 px mobile captures are in `docs/screenshots/`.
+5. **Visual system:** the interface keeps the handbook's page anatomy (split discovery hero, boxed five-field search, dashboard sidebar with stat cards and tabbed bookings, two-column booking-request page) but uses its own "Atelier" design system: warm bone canvas, deep forest navigation, sidebar, hero and footer, lime accents, Instrument Serif display headings with Inter UI, and page-specific layouts (editorial product detail with sticky booking rail, split bone/forest auth panel, light-paper dashboard workspace). Orange and navy are not used. Desktop and 390 px mobile captures are in `docs/screenshots/`.
 
 ## Final-submission checklist
 

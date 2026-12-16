@@ -3,25 +3,49 @@
 <div class="dash-layout">
 {% include "partials/dash_sidebar.html" %}
 <div class="dash-main">
-  <div class="page-head">
-    <div><h1>Renter Dashboard</h1><p>Track your requests, dates, totals and rental status in one place.</p></div>
-    <a class="button" href="/products"><svg class="i i-sm"><use href="#i-search"></use></svg>Find a Product</a>
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow">Renter workspace</p>
+      <h1>Renter Dashboard</h1>
+      <p>Track your requests, dates, totals and rental status in one place.</p>
+    </div>
+    <a class="button" href="/products"><svg class="i i-sm"><use href="#i-search"></use></svg>Find a product</a>
   </div>
 
   <div class="stat-grid">
-    <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-layers"></use></svg></span><div><p>Total Bookings</p><strong>{{ total_count }}</strong><small>Requests you have made</small></div></article>
-    <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-clock"></use></svg></span><div><p>Awaiting Approval</p><strong>{{ pending_count }}</strong><small>Owners reviewing your dates</small></div></article>
-    <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-handover"></use></svg></span><div><p>Upcoming Rentals</p><strong>{{ active_count }}</strong><small>Approved or handed over</small></div></article>
-    <article class="stat-card"><span class="stat-ico"><svg class="i"><use href="#i-check"></use></svg></span><div><p>Completed Rentals</p><strong>{{ completed_count }}</strong><small>Successfully returned</small></div></article>
+    <article class="stat-card">
+      <span class="stat-ico"><svg class="i"><use href="#i-layers"></use></svg></span>
+      <p>Total Bookings</p>
+      <strong>{{ total_count }}</strong>
+      <small>Requests you have made</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-ico"><svg class="i"><use href="#i-clock"></use></svg></span>
+      <p>Awaiting Approval</p>
+      <strong>{{ pending_count }}</strong>
+      <small>Owners reviewing your dates</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-ico"><svg class="i"><use href="#i-handover"></use></svg></span>
+      <p>Upcoming Rentals</p>
+      <strong>{{ active_count }}</strong>
+      <small>Approved or handed over</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-ico"><svg class="i"><use href="#i-check"></use></svg></span>
+      <p>Completed Rentals</p>
+      <strong>{{ completed_count }}</strong>
+      <small>Successfully returned</small>
+    </article>
   </div>
 
   <nav class="tabs" aria-label="Renter dashboard sections">
-    <a class="tab active" href="/dashboard">Recent Bookings</a>
-    <a class="tab" href="/bookings">All Bookings</a>
-    <a class="tab" href="/products">Browse Listings</a>
+    <a class="tab active" href="/dashboard">Recent bookings</a>
+    <a class="tab" href="/bookings">All bookings</a>
+    <a class="tab" href="/products">Browse listings</a>
   </nav>
 
-  <div class="panel-head"><h2><svg class="i"><use href="#i-calendar"></use></svg>Recent Bookings</h2><a class="text-link" href="/bookings">All bookings →</a></div>
+  <div class="panel-head"><h2><svg class="i"><use href="#i-calendar"></use></svg>Recent Bookings</h2><a class="text-link" href="/bookings">All bookings <svg class="i i-sm"><use href="#i-arrow-right"></use></svg></a></div>
   <div class="table-wrap"><table class="data-table">
     <thead><tr><th>#</th><th>Product</th><th>Start Date</th><th>End Date</th><th>Duration</th><th>Est. Total</th><th>Status</th><th></th></tr></thead>
     <tbody>

@@ -5,40 +5,65 @@
   <title>{% block title %}RentIt{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=12">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=14">
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% include "partials/icons.html" %}
 <header class="nav">
-  <a class="brand" href="/" aria-label="RentIt home">
-    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 2.2 10V21h6.9v-6.3h5.8V21h6.9V10Z" fill="currentColor"/><path d="M12 2.4 2.2 10h19.6Z" fill="currentColor"/></svg>
-    <span class="brand-name">Rent<em>It</em></span>
-  </a>
-  <nav class="nav-links" aria-label="Main navigation">
-    <a class="nav-link{{ ' active' if request.url.path == '/' }}" href="/">Home</a>
-    <a class="nav-link{{ ' active' if request.url.path.startswith('/products') }}" href="/products">Browse Listings</a>
-    {% if current_user %}
-      <a class="nav-link{{ ' active' if request.url.path == '/dashboard' }}" href="/dashboard">Dashboard</a>
-      <a class="nav-link{{ ' active' if request.url.path.startswith('/bookings') }}" href="/bookings">My Bookings</a>
-      {% if request.session.get('role') == 'owner' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/owner/products') }}" href="/owner/products">My Listings</a>{% endif %}
-      {% if request.session.get('role') == 'admin' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/admin') }}" href="/admin">Admin</a>{% endif %}
-    {% endif %}
-  </nav>
-  <div class="nav-user">
-    {% if current_user %}
-      <a class="user-chip" href="/profile"><span class="avatar">{{ current_user.full_name[:1]|upper }}</span><span class="user-name">{{ current_user.full_name }}</span><svg class="i i-sm chev"><use href="#i-chevron"></use></svg></a>
-      <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon-btn" title="Log out" aria-label="Log out"><svg class="i"><use href="#i-logout"></use></svg></button></form>
-    {% else %}
-      <a class="nav-link" href="/login">Login</a>
-      <a class="button button-sm" href="/register/owner"><svg class="i i-sm"><use href="#i-user"></use></svg>Join Us</a>
-    {% endif %}
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="RentIt home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 2.2 10V21h6.9v-6.3h5.8V21h6.9V10Z" fill="currentColor"/><path d="M12 2.4 2.2 10h19.6Z" fill="currentColor"/></svg>
+      <span class="brand-name">Rent<em>It</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="nav-link{{ ' active' if request.url.path == '/' }}" href="/">Home</a>
+      <a class="nav-link{{ ' active' if request.url.path.startswith('/products') }}" href="/products">Browse</a>
+      {% if current_user %}
+        <a class="nav-link{{ ' active' if request.url.path == '/dashboard' }}" href="/dashboard">Dashboard</a>
+        <a class="nav-link{{ ' active' if request.url.path.startswith('/bookings') }}" href="/bookings">Bookings</a>
+        {% if request.session.get('role') == 'owner' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/owner/products') }}" href="/owner/products">My Listings</a>{% endif %}
+        {% if request.session.get('role') == 'admin' %}<a class="nav-link{{ ' active' if request.url.path.startswith('/admin') }}" href="/admin">Admin</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="nav-user">
+      {% if current_user %}
+        <a class="user-chip" href="/profile"><span class="avatar">{{ current_user.full_name[:1]|upper }}</span><span class="user-name">{{ current_user.full_name }}</span><svg class="i i-sm chev"><use href="#i-chevron"></use></svg></a>
+        <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon-btn" title="Log out" aria-label="Log out"><svg class="i"><use href="#i-logout"></use></svg></button></form>
+      {% else %}
+        <a class="nav-link" href="/login">Log in</a>
+        <a class="button button-sm" href="/register/owner"><svg class="i i-sm"><use href="#i-plus"></use></svg>List an item</a>
+      {% endif %}
+    </div>
   </div>
 </header>
 <main class="container">
   {% if flash %}<div class="notice"><svg class="i i-sm"><use href="#i-info"></use></svg>{{ flash }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer>RentIt · Peer-to-peer rental marketplace · Server-rendered with FastAPI and Jinja2</footer>
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <span class="brand-name">Rent<em>It</em></span>
+      <p>A peer-to-peer rental marketplace for the things you need and the things you own. Request dates, get owner approval, track every handover.</p>
+    </div>
+    <div class="foot-col">
+      <h3>Marketplace</h3>
+      <a href="/products">Browse listings</a>
+      <a href="/register/owner">List an item</a>
+      <a href="/register/renter">Join as a renter</a>
+    </div>
+    <div class="foot-col">
+      <h3>Account</h3>
+      <a href="/login">Log in</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/bookings">Bookings</a>
+    </div>
+    <div class="foot-note">
+      <span>RentIt · Server-rendered with FastAPI and Jinja2</span>
+      <span>No payments · No chat · No JavaScript</span>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

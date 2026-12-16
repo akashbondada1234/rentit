@@ -1,13 +1,18 @@
 <article class="card">
-  {% if product.image_path %}<a class="card-image" href="/products/{{ product.id }}"><img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}"></a>{% endif %}
+  {% if product.image_path %}
+  <a class="card-media" href="/products/{{ product.id }}">
+    <img src="{{ '/static/' if product.image_path.startswith('catalog/') else '/uploads/' }}{{ product.image_path }}" alt="{{ product.name }}">
+    <span class="card-price">₹{{ "{:,.0f}".format(product.daily_price|float) }} <small>/ {{ product.rate_unit }}</small></span>
+    <span class="card-avail{{ '' if product.is_available else ' paused' }}">{{ "Available" if product.is_available else "Paused" }}</span>
+  </a>
+  {% endif %}
   <div class="card-body">
-    <div class="card-meta"><span class="category-pill">{{ product.category }}</span><span class="availability{{ '' if product.is_available else ' paused' }}">{{ "Available" if product.is_available else "Paused" }}</span></div>
+    <p class="card-cat">{{ product.category }}</p>
     <h3><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
     <p class="card-desc">{{ product.description }}</p>
-    <div class="price-row"><strong>₹{{ "{:,.0f}".format(product.daily_price|float) }}</strong><small>/ {{ product.rate_unit }}</small></div>
     <div class="card-foot">
       <span class="pin"><svg class="i"><use href="#i-pin"></use></svg>{{ product.pickup_location }}</span>
-      <a class="view-link" href="/products/{{ product.id }}">View Details <svg class="i"><use href="#i-arrow-right"></use></svg></a>
+      <a class="card-arrow" href="/products/{{ product.id }}" aria-label="View {{ product.name }}"><svg class="i"><use href="#i-arrow-right"></use></svg></a>
     </div>
   </div>
 </article>
