@@ -95,6 +95,9 @@ try:
             db.add(Product(owner_id=owner.id, name=name, category=category, description=description,
                            daily_price=Decimal(price), pickup_location=location, condition=condition,
                            image_path=image, is_available=True, is_active=True))
+    # Sessions disable autoflush, so flush new products before looking them up
+    # for the demo bookings below (keeps a fresh-database seed to one run).
+    db.flush()
     today = date.today()
     added_bookings = 0
     for product_name, start_offset, end_offset, status in DEMO_BOOKINGS:

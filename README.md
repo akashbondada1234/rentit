@@ -18,7 +18,15 @@ Copy-Item .env.example .env
 
 Edit `.env` before running. The default database is SQLite. The first application startup creates the configured admin account if it does not exist.
 
-For a varied local demonstration catalog with twelve products and local image assets:
+## Database
+
+```powershell
+alembic upgrade head
+```
+
+Schema changes must be added as Alembic migrations.
+
+For a varied local demonstration catalog with twelve products, demo bookings, and local image assets (run after migrating the database):
 
 ```powershell
 python -m scripts.seed_demo
@@ -38,14 +46,6 @@ and replace the photographs with approved owner uploads where needed.
 | Admin | value of `ADMIN_EMAIL` (default `admin@example.com`) | value of `ADMIN_PASSWORD` (default `change-this-password`) |
 
 Change the admin password in `.env` before any real deployment.
-
-## Database
-
-```powershell
-alembic upgrade head
-```
-
-Schema changes must be added as Alembic migrations.
 
 ## Run
 
