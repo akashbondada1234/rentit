@@ -1,6 +1,6 @@
 # Screenshots
 
-Captured from a clean, seeded database with the current application build ("Atelier" design system: warm bone canvas, deep forest chrome, lime accents, Instrument Serif display type with Inter UI — no orange or navy).
+Captured from a clean, seeded database with the current application build ("Atelier" design system: soft lemon-lime canvas, near-white cards, deep forest chrome, lime accents, Instrument Serif display type with Inter UI — no orange or navy).
 
 ## Desktop (1347 px viewport)
 
@@ -10,7 +10,7 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `products.png` | Public/Renter | Browse Listings header, same boxed five-field search panel, and the five-column listing grid |
 | `product-detail.png` | Public | Immersive product page: large editorial photo, serif title, pickup/owner/condition meta, sticky booking rail, lifecycle states card |
 | `product-detail-renter.png` | Renter | Signed-in detail page with "Request a Booking" call to action, booking states, and "Your Bookings for this Item" history |
-| `register-owner.png` | Public | Split bone/forest editorial auth panel with CSRF-protected registration form |
+| `register-owner.png` | Public | Split ivory/forest editorial auth panel with CSRF-protected registration form |
 | `owner-dashboard.png` | Owner | Fixed forest workspace sidebar (Dashboard, My Listings, Bookings, Add Listing, My Profile, Settings, Logout), header with Add New Listing, four stat cards (Active Listings, Booking Requests, Ongoing Rentals, Completed Rentals), underlined status tabs with counts in parentheses, and the Booking Requests & Rentals table with thumbnails and Approve/Reject/Handover/Return/View Details actions |
 | `owner-products.png` | Owner | Persistent workspace sidebar (My Listings active) with listing management grid and edit, pause/enable, and deactivate actions |
 | `owner-bookings.png` | Owner | Persistent workspace sidebar (Bookings active) with the booking ledger, underlined status tabs with counts, formatted dates, Return/View Details actions |
@@ -21,8 +21,8 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `help-assistant.png` | Public | Built-in Help Assistant: welcome message, Ask form with local-guide note, quick-question chips, shortcut cards, and the active Help nav link |
 | `help-assistant-answer.png` | Public | Help Assistant conversation: an overlap question, the multi-paragraph answer with Browse listings / My Bookings links, active suggested chip, and the reflected input value |
 | `help-widget.png` | Public | Floating **Need help?** launcher opened: a popup card over the dimmed home page with the RentIt Help Assistant header, close button, an answered overlap question, Ask form, and quick-question chips loaded from `/help?embed=1` |
-| `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
-| `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
+| `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings, Help) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Help Assistant, Logout |
+| `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, Help Assistant, and Logout |
 
 ## Mobile (390 px viewport)
 
