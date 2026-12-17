@@ -58,12 +58,13 @@ Open `http://127.0.0.1:8000`.
 ## Documented route groups
 
 - Public home, registration, login, and product discovery
+- Public Help Assistant at `/help` (chat-style page with local keyword-matched answers)
 - Owner product management and availability
 - Renter booking requests
 - Owner booking decisions, handover, and return
 - Admin user/listing moderation
 
-All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. One small optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, image-upload preview, password show/hide, filter auto-submit, and menu close on outside click/Escape. Every workflow still works with JavaScript disabled. There is no React, Fetch/AJAX, JSON API, or JWT.
+All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. One small optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, image-upload preview, password show/hide, filter auto-submit, and menu close on outside click/Escape. Every workflow still works with JavaScript disabled. There is no React, Fetch/AJAX, JSON API, or JWT. The Help Assistant at `/help` is a server-rendered GET page powered by a local Python keyword matcher (`app/assistant.py`): it uses no external AI service, API key, or outbound network call, stores no transcripts, and works with JavaScript disabled.
 
 ## Demo workflow
 
@@ -71,6 +72,7 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 2. Register a renter, filter products, and request a date range.
 3. Log in as the owner and approve, hand over, and mark the booking returned.
 4. Log in with the configured admin account and review users/listings.
+5. Open **Help** (`/help`) and ask about bookings, pricing, overlapping dates, uploads, or admin tools.
 
 ## Planning and evidence
 
@@ -91,4 +93,4 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 python -m pytest -q
 ```
 
-The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow.
+The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow and the built-in Help Assistant (default page, topic answers, quick questions, and fallback).

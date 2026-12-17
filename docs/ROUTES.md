@@ -15,6 +15,7 @@
 | GET/POST | `/owner/products/{product_id}/edit` | Product owner | Edit product |
 | POST | `/owner/products/{product_id}/availability` | Product owner | Update availability |
 | POST | `/owner/products/{product_id}/deactivate` | Product owner | Deactivate owned listing |
+| GET | `/help` | Public | Built-in Help Assistant page (`?q=` free-text question answered by local keyword matching) |
 | GET | `/products` | Public/Renter | Search and filter products |
 | GET | `/products/{product_id}` | Public/Renter | Product and owner details |
 | POST | `/products/{product_id}/book` | Renter | Create booking request |

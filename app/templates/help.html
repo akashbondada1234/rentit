@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% block title %}Help Assistant — RentIt{% endblock %}
+{% block content %}
+{% set q = question|default('', true) %}
+<section class="help-shell" aria-labelledby="help-title">
+  <div class="help-head">
+    <div>
+      <p class="eyebrow">Help Assistant</p>
+      <h1 id="help-title">How can we help you rent?</h1>
+      <p>Ask about bookings, pricing, dates, listing photos, or your account. Answers come from a local RentIt help guide &mdash; no external AI, no sign-in needed, and it works with JavaScript off.</p>
+    </div>
+    <span class="help-badge"><svg class="i i-sm"><use href="#i-sparkle"></use></svg>Built-in guide</span>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-top">
+      <span class="chat-avatar chat-avatar-lg" aria-hidden="true"><svg class="i"><use href="#i-sparkle"></use></svg></span>
+      <div class="chat-id">
+        <strong>RentIt Help Assistant</strong>
+        <span>Local keyword guide &middot; no external AI</span>
+      </div>
+      <span class="chat-status"><i aria-hidden="true"></i>Ready</span>
+    </div>
+
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Help conversation">
+      {% if reply %}
+      <div class="chat-row chat-row-user">
+        <div class="chat-bubble chat-bubble-user">{{ question }}</div>
+      </div>
+      <div class="chat-row chat-row-bot">
+        <span class="chat-avatar" aria-hidden="true"><svg class="i"><use href="#i-sparkle"></use></svg></span>
+        <div class="chat-bubble chat-bubble-bot">
+          {% for paragraph in reply.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+          {% if reply.links %}
+          <div class="chat-links">
+            {% for link in reply.links %}
+            <a class="chat-link" href="{{ link.href }}">{{ link.label }}<svg class="i"><use href="#i-arrow-right"></use></svg></a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="chat-row chat-row-bot">
+        <span class="chat-avatar" aria-hidden="true"><svg class="i"><use href="#i-sparkle"></use></svg></span>
+        <div class="chat-bubble chat-bubble-bot">
+          <p><strong>Hi &mdash; I&rsquo;m the RentIt Help Assistant.</strong> I can explain how bookings move from request to return, how totals are calculated, what happens when dates overlap, how to upload a listing photo, and more.</p>
+          <p>Type a question below or pick one of the suggested questions to get started.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <form class="chat-form" method="get" action="/help">
+      <div class="chat-input-row">
+        <input id="help-q" name="q" type="text" maxlength="200" required placeholder="Ask about bookings, pricing, dates, uploads&hellip;" value="{{ q }}" autocomplete="off" aria-label="Ask the Help Assistant a question">
+        <button class="button" type="submit"><svg class="i i-sm"><use href="#i-send"></use></svg>Ask</button>
+      </div>
+      <p class="chat-hint">Built-in guide &mdash; matches your question to fixed help topics on this server and never calls an external AI service or API. Answers are general guidance only.</p>
+    </form>
+
+    <div class="chat-suggest">
+      <span class="chat-suggest-label">Suggested questions</span>
+      <div class="chat-chips">
+        {% for item in suggestions %}
+        <a class="chat-chip{{ ' active' if q == item }}" href="/help?q={{ item|urlencode }}">{{ item }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="help-foot">
+    <a class="help-foot-card" href="/products">
+      <span class="help-foot-ico"><svg class="i"><use href="#i-grid"></use></svg></span>
+      <div><strong>Browse listings</strong><span>Find something to rent</span></div>
+    </a>
+    <a class="help-foot-card" href="/bookings">
+      <span class="help-foot-ico"><svg class="i"><use href="#i-calendar"></use></svg></span>
+      <div><strong>My Bookings</strong><span>Track requests and handovers</span></div>
+    </a>
+    <a class="help-foot-card" href="/register/owner">
+      <span class="help-foot-ico"><svg class="i"><use href="#i-plus"></use></svg></span>
+      <div><strong>List an item</strong><span>Share what you own</span></div>
+    </a>
+  </div>
+</section>
+{% endblock %}

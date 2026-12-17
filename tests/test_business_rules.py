@@ -660,3 +660,39 @@ def test_progressive_enhancement_hooks_are_present_but_optional(env):
     assert "data-upload-form" in form_page.text
     assert "data-upload-preview" in form_page.text
     assert "data-max-upload" in form_page.text
+
+def test_help_assistant_answers_builtin_topics_and_has_fallback(env):
+    page = env.client.get("/help")
+    assert page.status_code == 200
+    assert "RentIt Help Assistant" in page.text
+    assert "How do bookings work?" in page.text
+    assert "Built-in guide" in page.text
+    assert 'action="/help"' in page.text
+
+    pricing = env.client.get("/help", params={"q": "How is the total price calculated?"})
+    assert pricing.status_code == 200
+    assert "daily rate" in pricing.text
+    assert "rental days" in pricing.text
+    assert "How is the total price calculated?" in pricing.text
+
+    overlap = env.client.get("/help", params={"q": "What happens if dates overlap?"})
+    assert overlap.status_code == 200
+    assert "Approved or Handed Over" in overlap.text
+    assert "exclusive end dates" in overlap.text
+
+    upload = env.client.get("/help", params={"q": "How do I upload a listing photo?"})
+    assert upload.status_code == 200
+    assert "JPG, PNG, or WebP" in upload.text
+    assert "5 MB" in upload.text
+
+    own_item = env.client.get("/help", params={"q": "Can I rent my own item?"})
+    assert own_item.status_code == 200
+    assert "cannot rent their own" in own_item.text
+
+    fallback = env.client.get("/help", params={"q": "zzz unknown banana rocket"})
+    assert fallback.status_code == 200
+    assert "could not match that" in fallback.text
+
+    home = env.client.get("/")
+    assert 'href="/help"' in home.text
+    assert "Help" in home.text

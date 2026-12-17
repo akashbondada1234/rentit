@@ -18,6 +18,8 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `renter-bookings.png` | Renter | Renter booking history inside the persistent workspace sidebar with underlined status tabs |
 | `booking-form.png` | Renter | Dedicated "Request a Booking" page: product summary card with Category / Location / Owner and a boxed Rental Rate, Booking Details card with Start/End Date, computed Duration (3 days) + Estimated Total (₹3,600 · ₹1,200 × 3 days) in the green band and centered Submit Booking Request button, plus a rail with Booking States (Pending → Approved → Handed Over → Returned) and "Your Bookings for this Item" across all five statuses |
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
+| `help-assistant.png` | Public | Built-in Help Assistant: welcome message, Ask form with local-guide note, quick-question chips, shortcut cards, and the active Help nav link |
+| `help-assistant-answer.png` | Public | Help Assistant conversation: an overlap question, the multi-paragraph answer with Browse listings / My Bookings links, active suggested chip, and the reflected input value |
 | `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
 | `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
 
@@ -35,5 +37,6 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `mobile-renter-dashboard.png` | Renter | Compact workspace header, two-column stat cards, and stacked booking cards |
 | `mobile-owner-dashboard.png` | Owner | Horizontal forest workspace bar, two-column stat cards, wrapped tabs, and booking cards with row actions |
 | `mobile-owner-bookings.png` | Owner | Booking ledger on mobile with the horizontal workspace sidebar bar, tabs, and labeled action cards |
+| `mobile-help.png` | Public | Stacked mobile Help Assistant: chat transcript, Ask form, wrapped suggestion chips, and single-column shortcut cards |
 
 All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close); all pages and workflows work with JavaScript disabled.

@@ -11,6 +11,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 from starlette.middleware.sessions import SessionMiddleware
 
+from .assistant import QUICK_QUESTIONS, answer_question
 from .config import (ALLOWED_IMAGE_EXTENSIONS, ALLOWED_IMAGE_TYPES, ADMIN_EMAIL,
                      ADMIN_PASSWORD, MAX_UPLOAD_BYTES, SESSION_HTTPS_ONLY,
                      SESSION_SECRET, UPLOAD_DIR)
@@ -147,6 +148,13 @@ def home(request: Request, db: Session = Depends(get_db)):
     products = db.scalars(select(Product).where(Product.is_active, Product.is_available).order_by(Product.created_at.desc()).limit(12)).all()
     categories = db.scalars(select(Product.category).distinct().order_by(Product.category)).all()
     return render(request, "home.html", products=products, categories=categories)
+
+
+@app.get("/help", response_class=HTMLResponse)
+def help_page(request: Request, q: str = ""):
+    reply = answer_question(q)
+    question = reply["question"] if reply else ""
+    return render(request, "help.html", question=question, reply=reply, suggestions=QUICK_QUESTIONS)
 
 
 @app.get("/dashboard")
