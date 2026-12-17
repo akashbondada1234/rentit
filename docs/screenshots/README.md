@@ -1,6 +1,6 @@
 # Screenshots
 
-Captured from a clean, seeded database with the current application build ("Atelier" design system: soft lemon-lime canvas, near-white cards, deep forest chrome, lime accents, Instrument Serif display type with Inter UI — no orange or navy).
+Captured from a clean, seeded database with the current application build ("Atelier" design system: refined lemon-ivory canvas (#f3f4dc) on every page, ivory cards, deep forest chrome, lime accents kept to buttons, tags and active states, Instrument Serif display type with Inter UI — no orange or navy).
 
 ## Desktop (1347 px viewport)
 
