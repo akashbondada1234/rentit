@@ -4,13 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}RentIt{% endblock %}</title>
   <meta name="description" content="RentIt is a peer-to-peer rental marketplace. Rent what you need, list what you own, and track every request, handover and return.">
-  <meta name="theme-color" content="#14342a">
+  <meta name="theme-color" content="#14342a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1b15" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=27">
-  <script src="{{ url_for('static', path='app.js') }}?v=2" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=28">
+  <script src="{{ url_for('static', path='app.js') }}?v=3" defer></script>
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% include "partials/icons.html" %}
@@ -74,6 +75,10 @@
     </nav>
     {% if current_user %}<span class="nav-divider" aria-hidden="true"></span>{% endif %}
     <div class="nav-user">
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle hidden aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="i" data-theme-icon="moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <svg class="i" data-theme-icon="sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      </button>
       {% if current_user %}
         <details class="menu account-menu">
           <summary class="user-chip" aria-label="Open account menu">

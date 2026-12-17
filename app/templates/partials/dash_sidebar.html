@@ -25,6 +25,11 @@
     <a class="{{ 'active' if p == '/help' }}"{% if p == '/help' %} aria-current="page"{% endif %} href="/help"><svg class="i"><use href="#i-sparkle"></use></svg>Help</a>
   </nav>
   <div class="side-foot">
+    <button type="button" data-theme-toggle hidden aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="i" data-theme-icon="moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      <svg class="i" data-theme-icon="sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      <span>Theme</span>
+    </button>
     <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button><svg class="i"><use href="#i-logout"></use></svg>Logout</button></form>
   </div>
 </aside>

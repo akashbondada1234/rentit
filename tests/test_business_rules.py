@@ -636,8 +636,16 @@ def test_unknown_path_renders_branded_404_page(env):
 
 def test_progressive_enhancement_hooks_are_present_but_optional(env):
     home = env.client.get("/")
-    assert 'app.js?v=2" defer' in home.text
+    assert 'app.js?v=3" defer' in home.text
     assert "<script" in home.text
+    assert "data-theme-toggle hidden" in home.text
+    assert 'name="theme-color" content="#14342a"' in home.text
+
+    css = env.client.get("/static/style.css")
+    assert css.status_code == 200
+    assert 'prefers-color-scheme:dark' in css.text
+    assert ':root[data-theme="dark"]' in css.text
+    assert ':root:not([data-theme="light"])' in css.text
 
     login_page = env.client.get("/login")
     assert "data-password-toggle" in login_page.text

@@ -64,7 +64,7 @@ Open `http://127.0.0.1:8000`.
 - Owner booking decisions, handover, and return
 - Admin user/listing moderation
 
-All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. One small optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, image-upload preview, password show/hide, filter auto-submit, menu close on outside click/Escape, and opening the floating Help Assistant popup (a native dialog that lazy-loads `/help?embed=1` in an iframe). The launcher is a normal link to `/help`, so every workflow and the Help Assistant still work with JavaScript disabled. There is no React, Fetch/AJAX, JSON API, or JWT. The Help Assistant at `/help` is a server-rendered GET page powered by a local Python keyword matcher (`app/assistant.py`): it uses no external AI service, API key, or outbound network call, stores no transcripts, and works with JavaScript disabled.
+All pages are rendered by Jinja2. Search uses GET forms and query parameters. State changes use CSRF-protected POST forms. One small optional progressive-enhancement script (`app/static/app.js`, loaded with `defer`) adds UI conveniences only: live booking-estimate preview, image-upload preview, password show/hide, filter auto-submit, menu close on outside click/Escape, a remembered light/dark theme toggle, and opening the floating Help Assistant popup (a native dialog that lazy-loads `/help?embed=1` in an iframe). The launcher is a normal link to `/help`, so every workflow and the Help Assistant still work with JavaScript disabled. Both the refined lemon-ivory light theme and the deep pine dark theme are pure CSS custom properties used on every page: first visits follow the device's `prefers-color-scheme` (a moon/sun toggle in the header, and **Theme** in the workspace sidebar, saves a manual override in `localStorage`), and with JavaScript disabled the toggle stays hidden while the site still follows the system setting. There is no React, Fetch/AJAX, JSON API, or JWT. The Help Assistant at `/help` is a server-rendered GET page powered by a local Python keyword matcher (`app/assistant.py`): it uses no external AI service, API key, or outbound network call, stores no transcripts, and works with JavaScript disabled.
 
 ## Demo workflow
 
@@ -85,7 +85,7 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 - `docs/ACCEPTANCE_MATRIX.md` — DOCX requirement-to-implementation evidence
 - `docs/HANDBOOK_ALIGNMENT.md` — section-by-section cross-check against the live handbook
 - `docs/DEMO.md` — scripted end-to-end evaluation walkthrough
-- `docs/screenshots/` — public, Owner, Renter, and Admin workflow evidence (see `docs/screenshots/README.md`)
+- `docs/screenshots/` — public, Owner, Renter, and Admin workflow evidence in light and dark themes (see `docs/screenshots/README.md`)
 
 ## Tests
 
@@ -93,4 +93,4 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 python -m pytest -q
 ```
 
-The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow and the built-in Help Assistant (default page, topic answers, quick questions, fallback, floating launcher visibility, popup embed mode, and escaped answer links).
+The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow, the progressive-enhancement hooks (optional `app.js`, theme-toggle markup, and light/dark CSS selectors), and the built-in Help Assistant (default page, topic answers, quick questions, fallback, floating launcher visibility, popup embed mode, and escaped answer links).

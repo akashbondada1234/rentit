@@ -5,11 +5,65 @@
    3. Show/Hide password toggles on the auth forms.
    4. Auto-submit for the browse-listing <select> filters.
    5. Close header menus on outside click or Escape.
+   6. Light/dark theme toggle; the choice is remembered in this browser and
+      first-time visitors follow their device setting (CSS also does this alone).
 */
 (function () {
   'use strict';
 
   const DAY_MS = 86400000;
+  const THEME_KEY = 'rentit-theme';
+
+  function initTheme() {
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('[data-theme-toggle]');
+    if (!buttons.length) return;
+
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const stored = () => {
+      try {
+        const value = window.localStorage.getItem(THEME_KEY);
+        return value === 'light' || value === 'dark' ? value : null;
+      } catch (error) {
+        return null;
+      }
+    };
+    const effective = () => root.dataset.theme || (media && media.matches ? 'dark' : 'light');
+    const sync = () => {
+      const dark = effective() === 'dark';
+      const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+      buttons.forEach((button) => {
+        button.hidden = false;
+        button.setAttribute('aria-label', label);
+        button.setAttribute('title', label);
+      });
+    };
+
+    const initial = stored();
+    if (initial) root.dataset.theme = initial;
+    sync();
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = effective() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          window.localStorage.setItem(THEME_KEY, next);
+        } catch (error) {
+          /* Storage can be blocked (private mode); the choice still applies to this page. */
+        }
+        sync();
+      });
+    });
+
+    if (media) {
+      const onChange = () => {
+        if (!root.dataset.theme) sync();
+      };
+      if (typeof media.addEventListener === 'function') media.addEventListener('change', onChange);
+      else if (typeof media.addListener === 'function') media.addListener(onChange);
+    }
+  }
 
   function initMenus() {
     const menus = document.querySelectorAll('details.menu');
@@ -227,6 +281,7 @@
     });
   }
 
+  initTheme();
   initMenus();
   initJsHints();
   initPasswordToggles();

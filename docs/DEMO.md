@@ -23,8 +23,9 @@ Open <http://127.0.0.1:8000>.
 1. Open the home page and use the search form with a product name, category, or location.
 2. Open **Browse** to see the three GET filters and the full catalogue.
 3. Open a product to view its image, description, owner, condition, rate, and availability.
+4. Click the moon/sun button in the header (or **Theme** at the bottom of the workspace sidebar after signing in) to switch between the refined lemon-ivory light theme and the deep pine dark theme. With no saved choice, the site follows the device's light/dark setting.
 
-Expected: results are filtered by SQLAlchemy on the server; the optional `app.js` only auto-submits changed `select` filters for convenience, and pressing Search works with JavaScript disabled.
+Expected: results are filtered by SQLAlchemy on the server; the optional `app.js` only auto-submits changed `select` filters for convenience, and pressing Search works with JavaScript disabled. The theme choice applies to every page and survives reloads and new tabs in this browser via `localStorage`; the button shows a moon in light mode and a sun in dark mode. With JavaScript disabled the toggle stays hidden, yet pure CSS still follows the device's `prefers-color-scheme`, so the whole site remains usable in either theme.
 
 ## 2. Owner creates a listing
 
@@ -93,7 +94,7 @@ Expected: the floating launcher opens a popup with the **RentIt Help Assistant**
 - Change a product or booking ID in the URL while logged in as another user → `403` or redirect, never data access.
 - Open `/owner/products` as a renter or `/admin` as an owner → redirected to login.
 - Upload a `.txt` file or a file over 5 MB → rejected.
-- Inspect the browser source → one deferred optional `app.js` with no inline scripts and no Fetch/AJAX or frontend API calls; disable JavaScript and the full workflow still works.
+- Inspect the browser source → one deferred optional `app.js` with no inline scripts and no Fetch/AJAX or frontend API calls; disable JavaScript and the full workflow still works, the theme toggle is hidden, and the site still follows the system light/dark setting on every page.
 
 ## Automated evidence
 
@@ -101,4 +102,4 @@ Expected: the floating launcher opens a popup with the **RentIt Help Assistant**
 python -m pytest -q
 ```
 
-Expected: **39 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, progressive-enhancement hooks, built-in Help Assistant topics and fallback, the floating Help Assistant widget and its embed layout, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.
+Expected: **39 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, progressive-enhancement hooks (including the theme toggle markup and light/dark CSS hooks), built-in Help Assistant topics and fallback, the floating Help Assistant widget and its embed layout, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.

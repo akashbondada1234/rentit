@@ -1,6 +1,6 @@
 # Screenshots
 
-Captured from a clean, seeded database with the current application build ("Atelier" design system: refined lemon-ivory canvas (#f3f4dc) on every page, ivory cards, deep forest chrome, lime accents kept to buttons, tags and active states, Instrument Serif display type with Inter UI — no orange or navy).
+Captured from a clean, seeded database with the current application build ("Atelier" design system: refined lemon-ivory canvas (#f3f4dc) on every page, ivory cards, deep forest chrome, lime accents kept to buttons, tags and active states, Instrument Serif display type with Inter UI — no orange or navy — plus a matching deep pine dark theme (#0e1d17) shown in the Dark mode section below).
 
 ## Desktop (1347 px viewport)
 
@@ -41,4 +41,20 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `mobile-help.png` | Public | Stacked mobile Help Assistant: chat transcript, Ask form, wrapped suggestion chips, and single-column shortcut cards |
 | `mobile-help-widget.png` | Public | Mobile popup as a full-width bottom sheet: circular chat-bubble launcher behind the dimmed backdrop, RentIt Help Assistant header with close button, answered upload-photo question, Ask form, and wrapped quick-question chips |
 
-All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close, and opening the floating Help Assistant popup with `/help?embed=1`); all pages and workflows, including the Help Assistant launcher as a plain `/help` link, work with JavaScript disabled.
+## Dark mode (deep pine canvas, 1347 px desktop / 390 px mobile)
+
+Captured with the device set to dark and no saved manual choice, so each page follows the system `prefers-color-scheme` automatically. The header moon/sun button (and **Theme** at the bottom of the workspace sidebar) lets a visitor override and remember the choice; `app.js` loads the floating Help Assistant popup only for `help-widget-dark.png`.
+
+| File | Role | What it demonstrates |
+|---|---|---|
+| `home-dark.png` | Public | Home page on the deep pine canvas: dark navigation with lime brand mark, hero collage, search panel, and card grid with ivory type and lime accents |
+| `products-dark.png` | Public | Browse Listings with the dark search panel, category chips, and card grid |
+| `product-detail-dark.png` | Public | Editorial product detail with dark booking rail and Booking States card |
+| `register-owner-dark.png` | Public | Split registration panel with dark form and forest color-graded visual |
+| `owner-dashboard-dark.png` | Owner | Dark workspace: pine sidebar with the **Theme** switch, stat cards, status tabs, and booking table |
+| `booking-form-dark.png` | Renter | Request a Booking in dark: summary card, Booking Details form, estimate band, and per-item history |
+| `admin-dashboard-dark.png` | Admin | Admin dashboard with dark moderation tables and danger-outline actions |
+| `help-widget-dark.png` | Public | Floating **Need help?** popup over the dimmed dark home page with an answered overlap question |
+| `mobile-home-dark.png` | Public | 390 px mobile home in dark with stacked search, two-column cards, and circular chat launcher |
+
+All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close, a remembered light/dark theme toggle, and opening the floating Help Assistant popup with `/help?embed=1`); all pages and workflows, including the Help Assistant launcher as a plain `/help` link, work with JavaScript disabled. The light refined lemon-ivory theme and the deep pine dark theme come from the same CSS custom properties. First visits follow the device's `prefers-color-scheme` from pure CSS, so dark mode still works with JavaScript disabled (the toggle stays hidden); with JavaScript enabled, the header/sidebar toggle saves a manual override in this browser.
