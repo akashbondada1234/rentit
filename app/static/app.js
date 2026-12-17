@@ -197,10 +197,41 @@
     });
   }
 
+  function initHelpWidget() {
+    const launcher = document.querySelector('[data-help-launcher]');
+    const dialog = document.getElementById('help-widget');
+    if (!launcher || !dialog || typeof dialog.showModal !== 'function') return;
+
+    const frame = dialog.querySelector('[data-help-frame]');
+    const closeButton = dialog.querySelector('[data-help-close]');
+
+    launcher.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (frame && !frame.getAttribute('src')) {
+        frame.setAttribute('src', frame.dataset.src || '/help?embed=1');
+      }
+      dialog.showModal();
+      launcher.setAttribute('aria-expanded', 'true');
+    });
+
+    if (closeButton) closeButton.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      launcher.setAttribute('aria-expanded', 'false');
+      launcher.focus();
+    });
+  }
+
   initMenus();
   initJsHints();
   initPasswordToggles();
   initAutoSubmitFilters();
   initBookingEstimate();
   initUploadPreview();
+  initHelpWidget();
 })();

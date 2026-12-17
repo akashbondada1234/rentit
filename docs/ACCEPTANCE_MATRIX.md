@@ -24,7 +24,7 @@ This matrix maps the DOCX requirements to the implemented application and verifi
 | Owner cannot rent own product | Renter-only booking route plus owner check | `test_owner_cannot_rent_own_product` |
 | Alembic migrations | `0001_initial.py`, `0002_reference_alignment.py`, `0003_listing_rate_unit.py`, `0004_product_created_at.py`, `0005_model_indexes.py` | `alembic upgrade head` |
 | Server-rendered frontend | Jinja2 inheritance and normal HTML forms; one optional deferred `app/static/app.js` adds UI conveniences only and all workflows work with JavaScript disabled | `app/templates/`, `app/static/app.js`, `test_progressive_enhancement_hooks_are_present_but_optional` |
-| Built-in Help Assistant | Server-rendered `/help` chat-style page with local Python keyword matching (`app/assistant.py`), quick-question chips, suggested page links, and a fallback answer; no external AI, API keys, or network calls | `app/templates/help.html`, `app/assistant.py`, `test_help_assistant_answers_builtin_topics_and_has_fallback`, `docs/screenshots/help-assistant.png` |
+| Built-in Help Assistant | Server-rendered `/help` chat-style page with local Python keyword matching (`app/assistant.py`), quick-question chips, suggested page links, and a fallback answer, plus a floating **Need help?** launcher on public/workspace pages that opens a popup card (bottom sheet on mobile) with `/help?embed=1` in an iframe and hides on login/register/help; no external AI, API keys, or network calls | `app/templates/help.html`, `app/assistant.py`, `test_help_assistant_answers_builtin_topics_and_has_fallback`, `test_help_widget_launcher_and_embed_mode`, `docs/screenshots/help-widget.png`, `docs/screenshots/mobile-help-widget.png` |
 | Relational model scope | Six entities: `User`, `OwnerProfile`, `RenterProfile`, `Product`, `Booking`, `Report` | `app/models.py`, `docs/ERD.md` |
 
 ## Verification commands
@@ -35,6 +35,6 @@ python -m compileall -q app tests scripts
 python -m pytest -q
 ```
 
-`pytest` covers every documented route (including `/help`) plus the invalid paths listed in section 6 of `PROJECT_REQUIREMENTS.md`: self-rental, past dates, invalid date order, confirmed overlap, ID tampering, non-owner decisions, premature handover, invalid/oversized uploads, missing/invalid CSRF, and non-admin moderation.
+`pytest` covers every documented route (including `/help`, its `?embed=1` widget layout, and the floating launcher) plus the invalid paths listed in section 6 of `PROJECT_REQUIREMENTS.md`: self-rental, past dates, invalid date order, confirmed overlap, ID tampering, non-owner decisions, premature handover, invalid/oversized uploads, missing/invalid CSRF, and non-admin moderation.
 
 The application must also be demonstrated manually for Owner, Renter, and Admin.

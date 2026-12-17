@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=24">
-  <script src="{{ url_for('static', path='app.js') }}?v=1" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=25">
+  <script src="{{ url_for('static', path='app.js') }}?v=2" defer></script>
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% include "partials/icons.html" %}
 {% set role = request.session.get('role') %}
 {% set path = request.url.path %}
+{% set show_help_widget = path != '/help' and path != '/login' and not path.startswith('/register/') %}
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav">
   <div class="nav-inner">
@@ -146,5 +147,24 @@
     </div>
   </div>
 </footer>
+{% if show_help_widget %}
+<a class="help-launcher" href="/help" data-help-launcher aria-label="Open the RentIt Help Assistant" aria-haspopup="dialog" aria-controls="help-widget" aria-expanded="false">
+  <svg class="i" aria-hidden="true"><use href="#i-chat"></use></svg>
+  <span>Need help?</span>
+</a>
+<dialog class="help-dialog" id="help-widget" aria-labelledby="help-widget-title">
+  <div class="help-dialog-head">
+    <span class="chat-avatar" aria-hidden="true"><svg class="i"><use href="#i-chat"></use></svg></span>
+    <div class="help-dialog-id">
+      <strong id="help-widget-title">RentIt Help Assistant</strong>
+      <span>Instant answers from our help guide</span>
+    </div>
+    <button class="help-dialog-close" type="button" data-help-close aria-label="Close Help Assistant"><svg class="i" aria-hidden="true"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="help-dialog-body">
+    <iframe data-help-frame data-src="/help?embed=1" title="RentIt Help Assistant chat" loading="lazy"></iframe>
+  </div>
+</dialog>
+{% endif %}
 </body>
 </html>

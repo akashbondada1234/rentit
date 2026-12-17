@@ -78,12 +78,14 @@ Expected: only admins can reach these actions; owner and renter attempts return 
 
 ## 7. Built-in Help Assistant
 
-1. Open **Help** in the header or footer, or go to `/help`.
-2. Pick a suggested question such as **How is the total price calculated?**, or type your own question and press **Ask**.
-3. Try **What happens if dates overlap?**, **How do I upload a listing photo?**, and **Can I rent my own item?**.
-4. Submit an unrelated question such as `zzz unknown banana rocket`.
+1. On any public or workspace page, click the floating **Need help?** launcher in the bottom-right corner (it becomes a circular chat-bubble icon on mobile).
+2. The assistant opens in a popup card above the button (a full-width bottom sheet on mobile). Ask a question such as **What happens if dates overlap?** and submit it with **Ask**.
+3. Close the popup with **X**, `Esc`, or by clicking outside it; reopen it and your conversation is still there.
+4. Open **Help** in the header or footer, or go to `/help`, for the standalone full-page version. Pick a suggested question such as **How is the total price calculated?**, or type your own question and press **Ask**.
+5. Try **What happens if dates overlap?**, **How do I upload a listing photo?**, and **Can I rent my own item?**.
+6. Submit an unrelated question such as `zzz unknown banana rocket`.
 
-Expected: a chat-style page shows your question, the assistant's answer, suggested page links, and quick-question chips. Answers match RentIt's real rules (daily rate x rental days, end date exclusive, only Approved or Handed Over bookings block dates, JPG/PNG/WebP up to 5 MB, owners cannot rent their own items). Unmatched questions get a helpful fallback instead of failing. Everything is a server-rendered GET form: no external AI service, API key, network call, or JavaScript is required, and a small note on the page states how the assistant works.
+Expected: the floating launcher opens a popup with the **RentIt Help Assistant** header, close button, embedded chat, and Ask form; it is hidden on `/login`, `/register/*`, and `/help`. The full `/help` page shows a chat-style transcript with your question, the assistant's answer, suggested page links, and quick-question chips. Answers match RentIt's real rules (daily rate x rental days, end date exclusive, only Approved or Handed Over bookings block dates, JPG/PNG/WebP up to 5 MB, owners cannot rent their own items). Unmatched questions get a helpful fallback instead of failing. Everything is a server-rendered GET form: no external AI service, API key, network call, or JavaScript is required; with JavaScript disabled the launcher is a plain link to `/help`, and a small note on the page states how the assistant works.
 
 ## 8. Security checks worth showing
 
@@ -99,4 +101,4 @@ Expected: a chat-style page shows your question, the assistant's answer, suggest
 python -m pytest -q
 ```
 
-Expected: **38 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, progressive-enhancement hooks, built-in Help Assistant topics and fallback, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.
+Expected: **39 passed**, covering every documented route, the dedicated booking request page, persistent workspace sidebar checks, progressive-enhancement hooks, built-in Help Assistant topics and fallback, the floating Help Assistant widget and its embed layout, all invalid paths, the complete lifecycle, overlap re-checking, CSRF failures, upload validation, ownership checks, and discovery filters.

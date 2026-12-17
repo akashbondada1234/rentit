@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block title %}Help Assistant — RentIt{% endblock %}
+{% block bodyclass %}{{ 'embed' if embed else '' }}{% endblock %}
 {% block content %}
 {% set q = question|default('', true) %}
 <section class="help-shell" aria-labelledby="help-title">
@@ -33,7 +34,7 @@
           {% if reply.links %}
           <div class="chat-links">
             {% for link in reply.links %}
-            <a class="chat-link" href="{{ link.href }}">{{ link.label }}<svg class="i"><use href="#i-arrow-right"></use></svg></a>
+            <a class="chat-link" href="{{ link.href }}"{% if embed %} target="_top"{% endif %}>{{ link.label }}<svg class="i"><use href="#i-arrow-right"></use></svg></a>
             {% endfor %}
           </div>
           {% endif %}
@@ -51,6 +52,7 @@
     </div>
 
     <form class="chat-form" method="get" action="/help">
+      {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
       <div class="chat-input-row">
         <input id="help-q" name="q" type="text" maxlength="200" required placeholder="Ask about bookings, pricing, dates, uploads&hellip;" value="{{ q }}" autocomplete="off" aria-label="Ask the Help Assistant a question">
         <button class="button" type="submit"><svg class="i i-sm"><use href="#i-send"></use></svg>Ask</button>
@@ -62,7 +64,7 @@
       <span class="chat-suggest-label">Suggested questions</span>
       <div class="chat-chips">
         {% for item in suggestions %}
-        <a class="chat-chip{{ ' active' if q == item }}" href="/help?q={{ item|urlencode }}">{{ item }}</a>
+        <a class="chat-chip{{ ' active' if q == item }}" href="/help?q={{ item|urlencode }}{% if embed %}&amp;embed=1{% endif %}">{{ item }}</a>
         {% endfor %}
       </div>
     </div>

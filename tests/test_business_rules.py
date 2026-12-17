@@ -636,7 +636,7 @@ def test_unknown_path_renders_branded_404_page(env):
 
 def test_progressive_enhancement_hooks_are_present_but_optional(env):
     home = env.client.get("/")
-    assert 'app.js?v=1" defer' in home.text
+    assert 'app.js?v=2" defer' in home.text
     assert "<script" in home.text
 
     login_page = env.client.get("/login")
@@ -696,3 +696,34 @@ def test_help_assistant_answers_builtin_topics_and_has_fallback(env):
     home = env.client.get("/")
     assert 'href="/help"' in home.text
     assert "Help" in home.text
+
+def test_help_widget_launcher_and_embed_mode(env):
+    home = env.client.get("/")
+    assert 'data-help-launcher' in home.text
+    assert 'aria-haspopup="dialog"' in home.text
+    assert 'aria-controls="help-widget"' in home.text
+    assert 'id="help-widget"' in home.text
+    assert 'data-help-frame' in home.text
+    assert 'data-src="/help?embed=1"' in home.text
+
+    for path in ("/login", "/register/owner", "/register/renter", "/help"):
+        page = env.client.get(path)
+        assert page.status_code == 200
+        assert "data-help-launcher" not in page.text, path
+
+    assert "data-help-launcher" in env.client.get("/products").text
+
+    full_help = env.client.get("/help", params={"q": "How do bookings work?"})
+    assert 'name="embed"' not in full_help.text
+    assert 'target="_top"' not in full_help.text
+
+    embed = env.client.get("/help", params={"q": "How do bookings work?", "embed": "1"})
+    assert embed.status_code == 200
+    assert 'class="embed"' in embed.text
+    assert '<input type="hidden" name="embed" value="1">' in embed.text
+    assert "&amp;embed=1" in embed.text
+    assert 'target="_top"' in embed.text
+    assert "data-help-launcher" not in embed.text
+
+    login(env.client, env.renter)
+    assert "data-help-launcher" in env.client.get("/dashboard").text

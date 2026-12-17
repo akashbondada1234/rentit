@@ -20,6 +20,7 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `admin-dashboard.png` | Admin | Control-room dashboard: stat cards, user management, listing moderation, and report review |
 | `help-assistant.png` | Public | Built-in Help Assistant: welcome message, Ask form with local-guide note, quick-question chips, shortcut cards, and the active Help nav link |
 | `help-assistant-answer.png` | Public | Help Assistant conversation: an overlap question, the multi-paragraph answer with Browse listings / My Bookings links, active suggested chip, and the reflected input value |
+| `help-widget.png` | Public | Floating **Need help?** launcher opened: a popup card over the dimmed home page with the RentIt Help Assistant header, close button, an answered overlap question, Ask form, and quick-question chips loaded from `/help?embed=1` |
 | `workspace-menu.png` | Owner | Header links (Home, Browse Listings, My Bookings, My Listings) with the RentIt logo opening the workspace menu: Dashboard, Listings, Bookings, Add Listing, My Profile, Settings, Logout |
 | `account-menu.png` | Owner | Account chip dropdown with My Profile, Settings, and Logout |
 
@@ -38,5 +39,6 @@ Captured from a clean, seeded database with the current application build ("Atel
 | `mobile-owner-dashboard.png` | Owner | Horizontal forest workspace bar, two-column stat cards, wrapped tabs, and booking cards with row actions |
 | `mobile-owner-bookings.png` | Owner | Booking ledger on mobile with the horizontal workspace sidebar bar, tabs, and labeled action cards |
 | `mobile-help.png` | Public | Stacked mobile Help Assistant: chat transcript, Ask form, wrapped suggestion chips, and single-column shortcut cards |
+| `mobile-help-widget.png` | Public | Mobile popup as a full-width bottom sheet: circular chat-bubble launcher behind the dimmed backdrop, RentIt Help Assistant header with close button, answered upload-photo question, Ask form, and wrapped quick-question chips |
 
-All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close); all pages and workflows work with JavaScript disabled.
+All pages are server-rendered HTML/CSS. A single optional deferred `app.js` adds progressive-enhancement conveniences only (booking-estimate preview, upload preview, password show/hide, filter auto-submit, menu close, and opening the floating Help Assistant popup with `/help?embed=1`); all pages and workflows, including the Help Assistant launcher as a plain `/help` link, work with JavaScript disabled.

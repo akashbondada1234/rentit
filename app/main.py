@@ -151,10 +151,11 @@ def home(request: Request, db: Session = Depends(get_db)):
 
 
 @app.get("/help", response_class=HTMLResponse)
-def help_page(request: Request, q: str = ""):
+def help_page(request: Request, q: str = "", embed: bool = False):
     reply = answer_question(q)
     question = reply["question"] if reply else ""
-    return render(request, "help.html", question=question, reply=reply, suggestions=QUICK_QUESTIONS)
+    return render(request, "help.html", question=question, reply=reply,
+                  suggestions=QUICK_QUESTIONS, embed=embed)
 
 
 @app.get("/dashboard")
