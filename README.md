@@ -84,10 +84,8 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 - `docs/ROUTES.md` — HTTP route matrix
 - `docs/ACCEPTANCE_MATRIX.md` — DOCX requirement-to-implementation evidence
 - `docs/HANDBOOK_ALIGNMENT.md` — section-by-section cross-check against the live handbook
-- `docs/DEMO.md` — scripted end-to-end evaluation walkthrough
-- `docs/VIDEO_WALKTHROUGH_SCRIPT.md` — recording-ready video walkthrough script with timings, narration, clicks and a short-cut edit
-- `docs/SUBMISSION_KIT.md` — LinkedIn caption and copy-paste submission link block
-- `docs/screenshots/` — public, Owner, Renter, and Admin workflow evidence in light and dark themes (see `docs/screenshots/README.md`)
+- `docs/DEMO.md` - scripted end-to-end evaluation walkthrough
+- `docs/screenshots/` - public, Owner, Renter, and Admin workflow evidence in light and dark themes (see `docs/screenshots/README.md`)
 
 ## Tests
 
