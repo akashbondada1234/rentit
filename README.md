@@ -74,18 +74,13 @@ All pages are rendered by Jinja2. Search uses GET forms and query parameters. St
 4. Log in with the configured admin account and review users/listings.
 5. Click the floating **Need help?** launcher for the popup assistant, or open **Help** (`/help`) for the full page, and ask about bookings, pricing, overlapping dates, uploads, or admin tools.
 
-## Planning and evidence
+## Project documentation and evidence
 
-- `PROJECT_REQUIREMENTS.md` — DOCX-traceable requirements and checklist
-- `DEVELOPMENT_PLAN.md` — implementation and verification plan
-- `docs/ERD.md` — entity relationship diagram
-- `docs/ARCHITECTURE.md` — three-tier architecture diagram
-- `docs/USER_FLOW.md` — successful and invalid workflow diagram
-- `docs/ROUTES.md` — HTTP route matrix
-- `docs/ACCEPTANCE_MATRIX.md` — DOCX requirement-to-implementation evidence
-- `docs/HANDBOOK_ALIGNMENT.md` — section-by-section cross-check against the live handbook
-- `docs/DEMO.md` - scripted end-to-end evaluation walkthrough
-- `docs/screenshots/` - public, Owner, Renter, and Admin workflow evidence in light and dark themes (see `docs/screenshots/README.md`)
+- `docs/ERD.md` — entity relationship diagram (models, keys, relationships)
+- `docs/ARCHITECTURE.md` — architecture diagram and design constraints
+- `docs/USER_FLOW.md` — main user-flow diagram, including invalid paths
+- `docs/screenshots/` — screenshots of discovery, listing details, owner dashboard, booking request/review, and admin pages (see `docs/screenshots/README.md`)
+- `tests/` — automated evidence for overlap prevention, role/ownership restrictions, and the full rental lifecycle
 
 ## Tests
 
@@ -94,3 +89,10 @@ python -m pytest -q
 ```
 
 The suite covers all documented routes plus the required invalid paths: self-rental, past dates, invalid date order, confirmed overlap (including re-check at approval), URL ID tampering, non-owner decisions, premature handover/return, invalid and oversized uploads, missing/invalid CSRF, and non-admin moderation. It also verifies the complete pending → approved → handed over → returned workflow, the progressive-enhancement hooks (optional `app.js`, theme-toggle markup, and light/dark CSS selectors), and the built-in Help Assistant (default page, topic answers, quick questions, fallback, floating launcher visibility, popup embed mode, and escaped answer links).
+
+### Test evidence
+
+- **Overlap prevention:** `test_overlapping_confirmed_booking_is_rejected` and `test_second_overlapping_request_cannot_be_approved` in `tests/test_business_rules.py`
+- **Role and ownership restrictions:** `test_owner_cannot_rent_own_product`, `test_owner_cannot_edit_or_decide_on_another_owners_records`, `test_renter_cannot_make_booking_decision`, and `test_non_admin_cannot_moderate` in `tests/test_business_rules.py`
+- **Complete rental lifecycle:** `test_full_booking_workflow` in `tests/test_business_rules.py`
+- **Last verified result:** `39 passed` (`python -m pytest -q`)
